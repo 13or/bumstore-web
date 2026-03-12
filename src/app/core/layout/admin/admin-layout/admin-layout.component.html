@@ -1,0 +1,202 @@
+<div class="admin-container" [class.sidebar-collapsed]="!sidebarOpen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <img
+        *ngIf="companyLogo; else defaultLogo"
+        [src]="companyLogo"
+        alt="Logo entreprise">
+
+      <ng-template #defaultLogo>
+        <img src="/assets/images/logo.png" alt="Logo">
+      </ng-template>
+
+      <span class="title" *ngIf="sidebarOpen">
+        {{ companyName }}
+      </span>
+    </div>
+
+    <!-- MENU (inchangé) -->
+    <nav class="menu">
+
+      <a routerLink="/admin/dashboard" routerLinkActive="active">
+        <i class="fas fa-home"></i>
+        <span *ngIf="sidebarOpen">Dashboard</span>
+      </a>
+
+      <!-- EMPLACEMENT -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'caisse'">
+        <div class="menu-link" (click)="toggleMenu('caisse')">
+          <i class="fas fa-boxes-packing"></i>
+          <span *ngIf="sidebarOpen">Caisse</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/cash-register" routerLinkActive="active">Caisse</a>
+        </div>
+      </div>
+
+      <!-- PARTENAIRES -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'partners'">
+        <div class="menu-link" (click)="toggleMenu('partners')">
+          <i class="fas fa-people-arrows"></i>
+          <span *ngIf="sidebarOpen">Partenaires</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/clients" routerLinkActive="active">Clients</a>
+          <a routerLink="/admin/suppliers" routerLinkActive="active">Fournisseurs</a>
+        </div>
+      </div>
+
+      <!-- PRODUITS -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'products'">
+        <div class="menu-link" (click)="toggleMenu('products')">
+          <i class="fas fa-box-open"></i>
+          <span *ngIf="sidebarOpen">Produits</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/products" routerLinkActive="active">Produits Bumstore</a>
+          <a routerLink="/admin/product-prices" routerLinkActive="active">Les prix</a>
+          <a routerLink="/admin/categories" routerLinkActive="active">Catégories</a>
+        </div>
+      </div>
+
+      <!-- EMPLACEMENT -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'locations'">
+        <div class="menu-link" (click)="toggleMenu('locations')">
+          <i class="fas fa-boxes-packing"></i>
+          <span *ngIf="sidebarOpen">Emplacement</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/depots" routerLinkActive="active">Dépôts</a>
+          <a routerLink="/admin/pos" routerLinkActive="active">Points de vente</a>
+        </div>
+      </div>
+
+      <!-- STOCK -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'stock'">
+        <div class="menu-link" (click)="toggleMenu('stock')">
+          <i class="fas fa-boxes"></i>
+          <span *ngIf="sidebarOpen">Stock</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/stock-balance" routerLinkActive="active">Stock</a>
+          <a routerLink="/admin/purchases" routerLinkActive="active">Achats</a>
+          <a routerLink="/admin/stock-movements" routerLinkActive="active">Mouvements</a>
+        </div>
+      </div>
+
+      <!-- EMPLACEMENT -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'account'">
+        <div class="menu-link" (click)="toggleMenu('account')">
+          <i class="fas fa-balance-scale"></i>
+          <span *ngIf="sidebarOpen">Comptabilité</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/ledger-accounts" routerLinkActive="active">Comptes comptables</a>
+          <a routerLink="/admin/journal-accounting" routerLinkActive="active">Journal comptable</a>
+        </div>
+      </div>
+
+      <!-- UTILISATEURS -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'users'">
+        <div class="menu-link" (click)="toggleMenu('users')">
+          <i class="fas fa-people-carry"></i>
+          <span *ngIf="sidebarOpen">Utilisateurs</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/users" routerLinkActive="active">Utilisateurs</a>
+          <a routerLink="/admin/roles" routerLinkActive="active">Rôles</a>
+        </div>
+      </div>
+
+      <!-- UTILISATEURS -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'reports'">
+        <div class="menu-link" (click)="toggleMenu('reports')">
+          <i class="fas fa-file-alt"></i>
+          <span *ngIf="sidebarOpen">Rapports</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/cash-report" routerLinkActive="active">Rapport de Caisse</a>
+          <a routerLink="/admin/purchases-report" routerLinkActive="active">Rapport d'achat</a>
+          <a routerLink="/admin/sales-report" routerLinkActive="active">Rapport de vente</a>
+          <a routerLink="/admin/stock-pos-report" routerLinkActive="active">Rapport de stock au Pvd</a>
+          <a routerLink="/admin/stock-depot-report" routerLinkActive="active">Rapport de stock depot</a>
+        </div>
+      </div>
+
+      <!-- PARAMETRES -->
+      <div class="menu-item has-submenu" [class.open]="openMenu === 'settings'">
+        <div class="menu-link" (click)="toggleMenu('settings')">
+          <i class="fas fa-cogs"></i>
+          <span *ngIf="sidebarOpen">Paramètres</span>
+          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
+        </div>
+        <div class="submenu">
+          <a routerLink="/admin/company" routerLinkActive="active">Entreprise</a>
+          <a routerLink="/admin/currencies" routerLinkActive="active">Devises</a>
+          <a routerLink="/admin/exchange-rates" routerLinkActive="active">Taux de change</a>
+          <a routerLink="/admin/uoms" routerLinkActive="active">Unités</a>
+          <a routerLink="/admin/motifs" routerLinkActive="active">Motifs</a>
+        </div>
+      </div>
+
+      <a routerLink="/admin/profile" routerLinkActive="active">
+        <i class="fas fa-user"></i>
+        <span *ngIf="sidebarOpen">Profil</span>
+      </a>
+
+    </nav>
+
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="right">
+        <div class="user-box" (click)="toggleDropdown()">
+
+          <div class="info" *ngIf="sidebarOpen">
+            <div class="name">{{ userName }}</div>
+            <div class="role">{{ userRole }}</div>
+          </div>
+
+          <div class="avatar">
+            <i class="fas fa-user-circle"></i>
+          </div>
+
+          <div class="dropdown" *ngIf="dropdownOpen">
+            <button routerLink="/admin/profile">
+              <i class="fas fa-user"></i>
+              Profile
+            </button>
+            <button (click)="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+              Déconnexion
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<section class="pos-reports-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Rapport des ventes</h2>
+      <span class="subtitle">
+        Du {{ from }} au {{ to }}
+      </span>
+    </div>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Du</label>
+      <input type="date" [(ngModel)]="from">
+    </div>
+
+    <div class="filter-group">
+      <label>Au</label>
+      <input type="date" [(ngModel)]="to">
+    </div>
+
+    <button class="btn-generate" (click)="load()">
+      Générer
+    </button>
+  </div>
+
+  <!-- KPI -->
+  <div *ngIf="!loading && salesAll.length" class="kpis">
+    <div class="kpi">
+      <span>Total général</span>
+      <strong>{{ totalGeneral }}</strong>
+    </div>
+
+    <div class="kpi">
+      <span>Total page</span>
+      <strong>{{ totalPage }}</strong>
+    </div>
+
+    <div class="kpi">
+      <span>Ventes</span>
+      <strong>{{ salesAll.length }}</strong>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">
+    <div class="spinner"></div>
+    <span>Chargement du rapport…</span>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">
+    {{ error }}
+  </div>
+
+  <!-- TABLE -->
+  <div *ngIf="!loading && !error && pageSales.length" class="table-wrapper">
+    <table>
+
+      <thead>
+      <tr>
+        <th>Date</th>
+        <th>Client</th>
+        <th>Total</th>
+        <th>Statut</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let s of pageSales">
+        <td>{{ s.sold_at | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ s.client_name }}</td>
+        <td class="amount">{{ s.total_amount }}</td>
+        <td>
+    <span class="status {{ s.status | lowercase }}">
+      {{ s.status }}
+    </span>
+        </td>
+        <td>
+          <button class="btn-print-row" (click)="printSale(s)">
+            🖨
+          </button>
+        </td>
+      </tr>
+      </tbody>
+
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div *ngIf="!loading && totalPages > 1" class="pagination">
+    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+      ◀
+    </button>
+
+    <span>
+      Page {{ currentPage }} / {{ totalPages }}
+    </span>
+
+    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+      ▶
+    </button>
+  </div>
+
+</section>

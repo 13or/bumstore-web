@@ -1,0 +1,187 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Produits</h2>
+      <p>Catalogue produits (catégorie, SKU, image, statut)</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <i class="fas fa-search search-icon"></i>
+      <input class="search-input"
+             placeholder="Rechercher (SKU, nom, catégorie)…"
+             (input)="onSearchChange($event)">
+    </div>
+
+    <div class="toolbar-actions">
+
+      <label class="btn-light">
+        <i class="fas fa-file-excel"></i> Import Excel
+        <input
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          hidden
+          (change)="onImportSelected($event)">
+      </label>
+
+      <button
+        class="btn-primary"
+        [disabled]="!importFile"
+        (click)="importProducts()">
+        Importer
+      </button>
+
+    </div>
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i> Nouveau produit
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    <i class="fas fa-exclamation-triangle"></i>
+    {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Image</th>
+        <th>SKU</th>
+        <th>Nom</th>
+        <th>Catégorie</th>
+        <th>Actif</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let p of pageProducts">
+        <td>
+          <img *ngIf="p.image_path" [src]="p.image_url" class="thumb-img" alt="">
+          <span *ngIf="!p.image_path" class="empty">—</span>
+        </td>
+
+        <td class="mono">{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category?.name || '—' }}</td>
+
+        <td>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="p.is_active" (change)="onToggleActive(p)">
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td>
+          <button class="btn-icon" (click)="openEditModal(p)">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon danger" (click)="deleteProduct(p)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageProducts.length === 0">
+        <td colspan="6" class="empty">Aucun produit</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card modal-premium" #modalCard>
+
+      <div class="modal-header">
+        <div>
+          <h3>{{ editing ? 'Modifier le produit' : 'Nouveau produit' }}</h3>
+          <p>Créer / modifier un produit du catalogue</p>
+        </div>
+        <button class="btn-close" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select class="form-control form-select" formControlName="category_id">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>SKU</label>
+            <input class="form-control form-input" formControlName="sku" readonly>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea rows="3" class="form-control form-input" formControlName="description"></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Image</label>
+            <div class="image-upload-box">
+              <div class="preview" *ngIf="previewImage">
+                <img [src]="previewImage">
+                <button type="button" class="remove-btn" (click)="removeImage()">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+
+              <label class="upload-zone" *ngIf="!previewImage">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Cliquez pour choisir une image</p>
+                <input type="file" accept="image/*" (change)="onImageSelected($event)">
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Actif</label>
+            <label class="switch">
+              <input type="checkbox" formControlName="is_active">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button class="btn-primary" type="submit" [disabled]="loading || form.invalid">
+            <span *ngIf="!loading">Enregistrer</span>
+            <div class="spinner" *ngIf="loading"></div>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</section>

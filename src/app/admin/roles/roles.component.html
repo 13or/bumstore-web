@@ -1,0 +1,91 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Rôles & permissions</h2>
+      <p>Gestion des accès utilisateurs</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreate()">
+      <i class="fas fa-plus"></i> Nouveau rôle
+    </button>
+  </div>
+
+  <div class="card" *ngIf="!loading">
+
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Rôle</th>
+        <th>Permissions</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let r of roles">
+        <td class="role-name">{{ r.name }}</td>
+        <td>
+            <span class="perm-badge"
+                  *ngFor="let p of r.permissions">
+              {{ p.name }}
+            </span>
+        </td>
+        <td>
+          <button class="btn-icon" (click)="openEdit(r)">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon danger" (click)="delete(r)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="roles.length === 0">
+        <td colspan="3" class="empty">Aucun rôle</td>
+      </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card">
+
+      <div class="modal-header">
+        <h3>{{ editing ? 'Modifier rôle' : 'Nouveau rôle' }}</h3>
+        <button class="btn-close" (click)="close()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-group">
+          <label>Nom du rôle</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>Permissions</label>
+
+          <div class="permissions-grid">
+            <label class="perm-item"
+                   *ngFor="let p of permissions">
+              <input type="checkbox"
+                     [checked]="hasPermission(p.name)"
+                     (change)="togglePermission(p.name)">
+              {{ p.name }}
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="close()">Annuler</button>
+          <button class="btn-primary" type="submit">Enregistrer</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</section>

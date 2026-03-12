@@ -1,0 +1,135 @@
+<section class="page-admin">
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <input class="search-input"
+           placeholder="Rechercher produit..."
+           [(ngModel)]="search">
+
+    <div class="toolbar-actions">
+      <select
+        class="select"
+        [ngModel]="selectedCurrencyId"
+        (ngModelChange)="setCurrencyId($event)"
+        [ngModelOptions]="{ standalone: true }"
+      >
+        <!-- ✅ IMPORTANT: placeholder null pour empêcher auto-select du premier item -->
+        <option [ngValue]="null" hidden>Devise...</option>
+
+        <option *ngFor="let c of currencyOptions" [ngValue]="c.id">
+          {{ c.code }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="skeleton-grid">
+    <div class="catalog-panel">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+    </div>
+    <div class="cart-panel">
+      <div class="skeleton-cart-line" *ngFor="let i of [1,2,3]"></div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">
+    {{ error }}
+  </div>
+
+  <!-- MAIN -->
+  <div class="grid" *ngIf="!loading && !error">
+
+    <!-- PRODUITS -->
+    <div class="catalog-panel">
+
+      <div *ngIf="!filteredProducts().length" class="empty-state">
+        Aucun produit disponible
+      </div>
+
+      <div class="product-card" *ngFor="let p of filteredProducts()">
+
+        <div class="product-info">
+          <img [src]="p.image_url || '/assets/images/product.png'">
+          <div>
+            <div class="product-name">{{ p.name }}</div>
+            <div class="product-meta">{{ p.sku }}</div>
+          </div>
+        </div>
+
+        <button class="price-chip"
+                *ngFor="let pr of productPrices(p.id)"
+                (click)="addToCart(p, pr)">
+          + {{ pr.price }} {{ selectedCurrencyCode }}
+          <span class="unit">/ {{ pr.unit?.name }}</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- PANIER -->
+    <div class="cart-panel">
+
+      <form [formGroup]="form">
+
+        <div class="form-row">
+          <label>Client</label>
+          <input formControlName="client_name"
+                 class="form-input">
+        </div>
+
+        <div class="form-row">
+          <label>Montant payé</label>
+          <input formControlName="paid_amount"
+                 class="form-input">
+        </div>
+
+      </form>
+
+      <div *ngFor="let l of cart" class="cart-line">
+        <div>{{ l.product.name }}</div>
+
+        <div class="line-qty">
+          <button type="button" (click)="dec(l)">−</button>
+          <span>{{ l.qty }}</span>
+          <button type="button" (click)="inc(l)">+</button>
+        </div>
+
+        <div>{{ l.line_total }} {{ selectedCurrencyCode }}</div>
+      </div>
+
+      <div class="cart-total">
+        Total : {{ total }} {{ selectedCurrencyCode }}
+      </div>
+
+      <button class="btn-sale"
+              type="button"
+              [attr.disabled]="!canSubmit ? '' : null"
+              (click)="submitSale()">
+        Valider la vente
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- TICKET MODAL -->
+<div class="modal-backdrop" *ngIf="ticketOpen">
+  <div class="modal-card" style="max-width: 420px;">
+    <div class="modal-header">
+      <h3>Ticket</h3>
+      <button class="btn-close" type="button" (click)="closeTicket()">×</button>
+    </div>
+
+    <div style="padding: 12px;">
+      <app-pos-ticket
+        [sale]="lastSale"
+        [currencyCode]="selectedCurrencyCode">
+      </app-pos-ticket>
+    </div>
+  </div>
+</div>

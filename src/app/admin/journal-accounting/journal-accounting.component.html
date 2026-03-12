@@ -1,0 +1,112 @@
+<section class="journal-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h2>Journal comptable</h2>
+
+    <div class="actions">
+      <button class="btn" (click)="exportExcel()">Excel</button>
+      <button class="btn" (click)="exportPdf()">PDF</button>
+    </div>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="filters">
+
+    <div>
+      <label>Du</label>
+      <input type="date" [(ngModel)]="from">
+    </div>
+
+    <div>
+      <label>Au</label>
+      <input type="date" [(ngModel)]="to">
+    </div>
+
+    <!-- ✅ COMPTE -->
+    <div>
+      <label>Compte</label>
+      <select [(ngModel)]="ledger_account_id">
+        <option [ngValue]="null">Tous les comptes</option>
+        <option *ngFor="let a of ledgerAccounts" [ngValue]="a.id">
+          {{ a.code }} – {{ a.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- ✅ DEVISE -->
+    <div>
+      <label>Devise</label>
+      <select [(ngModel)]="currency_id">
+        <option [ngValue]="null">Toutes les devises</option>
+        <option *ngFor="let c of currencies" [ngValue]="c.id">
+          {{ c.code }} – {{ c.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- ✅ POS -->
+    <div>
+      <label>Point de vente</label>
+      <select [(ngModel)]="point_of_sale_id">
+        <option [ngValue]="null">Tous les POS</option>
+        <option *ngFor="let p of pointsOfSale" [ngValue]="p.id">
+          {{ p.name }}
+        </option>
+      </select>
+    </div>
+
+    <button class="btn-primary" (click)="load()">
+      Filtrer
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">
+    Chargement du journal…
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">
+    {{ error }}
+  </div>
+
+  <!-- TABLE -->
+  <table *ngIf="!loading && entries.length">
+
+    <thead>
+    <tr>
+      <th>Date</th>
+      <th>Référence</th>
+      <th>Description</th>
+      <th>Compte</th>
+      <th>Débit</th>
+      <th>Crédit</th>
+      <th>Devise</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <ng-container *ngFor="let e of entries">
+      <tr *ngFor="let l of e.lines">
+        <td>{{ e.entry_date | date:'dd/MM/yyyy' }}</td>
+        <td>{{ e.reference }}</td>
+        <td>{{ e.description }}</td>
+        <td>
+          {{ l.account?.code }} – {{ l.account?.name }}
+        </td>
+        <td class="amount debit">{{ l.debit }}</td>
+        <td class="amount credit">{{ l.credit }}</td>
+        <td>{{ e.currency?.code }}</td>
+      </tr>
+    </ng-container>
+    </tbody>
+
+  </table>
+
+  <!-- EMPTY -->
+  <div *ngIf="!loading && !entries.length" class="state empty">
+    Aucun mouvement comptable
+  </div>
+
+</section>

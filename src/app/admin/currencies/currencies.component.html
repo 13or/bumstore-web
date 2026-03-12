@@ -1,0 +1,148 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Devises</h2>
+      <p>Gestion des monnaies</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input
+      class="search-input"
+      placeholder="Rechercher..."
+      (input)="onSearchChange($event)" />
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      Nouvelle devise
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div>
+    Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Symbole</th>
+        <th>Défaut</th>
+        <th>Actif</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let c of pageCurrencies">
+        <td><strong>{{ c.code }}</strong></td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.symbol || '—' }}</td>
+
+        <td>
+          <input
+            type="radio"
+            name="defaultCurrency"
+            [checked]="c.is_default"
+            (change)="setDefault(c)" />
+        </td>
+
+        <td>
+          <label class="switch">
+            <input type="checkbox"
+                   [(ngModel)]="c.is_active"
+                   (change)="onToggleActive(c)">
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td>
+          <button class="btn-icon" (click)="openEditModal(c)">
+            <i class="fas fa-edit"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageCurrencies.length === 0">
+        <td colspan="6" class="empty">Aucune devise</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card">
+
+      <div class="modal-header" #modalCard>
+        <h3>{{ editing ? 'Modifier la devise' : 'Nouvelle devise' }}</h3>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-group">
+          <label>Code</label>
+          <input class="form-control form-input" formControlName="code">
+        </div>
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>Symbole</label>
+          <input class="form-control form-input" formControlName="symbol">
+        </div>
+
+        <div class="form-group">
+          <label>Précision d’arrondi</label>
+          <input type="number" class="form-control form-input" formControlName="rounding_precision">
+        </div>
+
+        <div class="form-group">
+          <label>Frais de conversion (%)</label>
+          <input type="number" class="form-control form-input" formControlName="conversion_fee_percent">
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" formControlName="is_default">
+            Devise par défaut
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" formControlName="is_active">
+            Active
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+            Enregistrer
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</section>

@@ -1,0 +1,136 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Motifs</h2>
+      <p>Gestion des motifs Stock & Caisse</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input
+      class="search-input"
+      placeholder="Rechercher..."
+      (input)="onSearchChange($event)" />
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      Nouveau motif
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div>
+    Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Domaine</th>
+        <th>Type</th>
+        <th>Nom</th>
+        <th>Actif</th>
+        <th width="100">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let m of pageMotifs">
+        <td>
+            <span class="badge" [ngClass]="m.domain === 'STOCK' ? 'badge-stock' : 'badge-cash'">
+              {{ m.domain }}
+            </span>
+        </td>
+
+        <td>
+            <span class="badge badge-type">
+              {{ m.type }}
+            </span>
+        </td>
+
+        <td>{{ m.name }}</td>
+
+        <td>
+          <label class="switch">
+            <input type="checkbox"
+                   [(ngModel)]="m.is_active"
+                   (change)="onToggleActive(m)">
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td>
+          <button class="btn-icon" (click)="openEditModal(m)">
+            <i class="fas fa-edit"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageMotifs.length === 0">
+        <td colspan="5" class="empty">Aucun motif</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card">
+
+      <div class="modal-header">
+        <h3>{{ editing ? 'Modifier le motif' : 'Nouveau motif' }}</h3>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-group">
+          <label>Domaine</label>
+          <select class="form-control form-select" formControlName="domain">
+            <option *ngFor="let d of domains" [value]="d">{{ d }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Type</label>
+          <select class="form-control form-select" formControlName="type">
+            <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" formControlName="is_active">
+            Actif
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button class="btn-primary" type="submit" [disabled]="form.invalid || loading">
+            Enregistrer
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</section>

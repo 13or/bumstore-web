@@ -1,0 +1,70 @@
+.dashboard-page {
+  padding: 18px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.kpi-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.08);
+  transition: transform .15s;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: .7;
+  }
+
+  .value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+
+  &.sales { border-left: 6px solid #2563eb; }
+  &.purchases { border-left: 6px solid #7c3aed; }
+  &.cash { border-left: 6px solid #16a34a; }
+  &.alert { border-left: 6px solid #dc2626; }
+}
+
+.panel {
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.08);
+
+  h3 {
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      opacity: .7;
+    }
+
+    .in { color: #166534; font-weight: 700; }
+    .out { color: #991b1b; font-weight: 700; }
+    .net { font-weight: 800; }
+  }
+}

@@ -1,0 +1,286 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Mouvements de stock</h2>
+      <p>Approvisionnement (IN), Sortie (OUT), Transfert (TRANSFER)</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <i class="fas fa-search search-icon"></i>
+      <input class="search-input" placeholder="Rechercher (réf, motif, statut)…" (input)="onSearchChange($event)">
+    </div>
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i> Nouveau mouvement
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Date</th>
+        <th>Direction</th>
+        <th>Motif</th>
+        <th>Référence</th>
+        <th>Statut</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let m of pageMovements">
+        <td class="mono">{{ m.created_at | date:'yyyy-MM-dd HH:mm' }}</td>
+
+        <td>
+          <span class="badge" [ngClass]="directionBadgeClass(m.direction)">
+            {{ m.direction }}
+          </span>
+        </td>
+
+        <td>{{ m.motif?.name || '—' }}</td>
+        <td class="mono">{{ m.reference || '—' }}</td>
+        <td class="mono">{{ m.status }}</td>
+
+        <td>
+          <button class="btn-icon" (click)="openEditModal(m)">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon danger" (click)="deleteMovement(m)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageMovements.length === 0">
+        <td colspan="6" class="empty">Aucun mouvement</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card" #modalCard>
+
+      <div class="modal-header">
+        <div>
+          <h3>{{ editing ? 'Modifier mouvement' : 'Nouveau mouvement' }}</h3>
+          <p *ngIf="!editing">Créer un mouvement + lignes</p>
+          <p *ngIf="editing">Modifier statut / note</p>
+        </div>
+        <button class="btn-close" (click)="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <!-- CREATE -->
+        <ng-container *ngIf="!editing">
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Motif</label>
+              <select class="form-control form-select" formControlName="motif_id">
+                <option [ngValue]="null">— choisir —</option>
+                <option *ngFor="let mo of motifs" [ngValue]="mo.id">
+                  {{ mo.domain }} / {{ mo.type }} — {{ mo.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Direction</label>
+              <select class="form-control form-select"
+                      formControlName="direction"
+                      (change)="onDirectionChange()">
+                <option value="IN">IN (Approvisionnement)</option>
+                <option value="OUT">OUT (Sortie)</option>
+                <option value="TRANSFER">TRANSFER (Transfert)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Statut</label>
+              <select class="form-control form-select" formControlName="status">
+                <option value="POSTED">POSTED</option>
+                <option value="DRAFT">DRAFT</option>
+                <option value="CANCELED">CANCELED</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Référence</label>
+              <input class="form-control form-input" formControlName="reference" placeholder="Optionnel">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Note</label>
+            <textarea rows="2" class="form-control form-input" formControlName="note"></textarea>
+          </div>
+
+          <!-- LOCATIONS -->
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Source (From)</label>
+
+              <div class="grid-2">
+                <select class="form-control form-select"
+                        formControlName="from_depot_id"
+                        (change)="onFromChanged('depot')">
+                  <option [ngValue]="null">Dépôt — aucun</option>
+                  <option *ngFor="let d of depots" [ngValue]="d.id">{{ d.code }} — {{ d.name }}</option>
+                </select>
+
+                <select class="form-control form-select"
+                        formControlName="from_point_of_sale_id"
+                        (change)="onFromChanged('pos')">
+                  <option [ngValue]="null">POS — aucun</option>
+                  <option *ngFor="let p of posList" [ngValue]="p.id">{{ p.code }} — {{ p.name }}</option>
+                </select>
+              </div>
+
+              <div class="hint">Requis pour OUT / TRANSFER</div>
+            </div>
+
+            <div class="form-group">
+              <label>Destination (To)</label>
+
+              <div class="grid-2">
+                <select class="form-control form-select"
+                        formControlName="to_depot_id"
+                        (change)="onToChanged('depot')">
+                  <option [ngValue]="null">Dépôt — aucun</option>
+                  <option *ngFor="let d of depots" [ngValue]="d.id">{{ d.code }} — {{ d.name }}</option>
+                </select>
+
+                <select class="form-control form-select"
+                        formControlName="to_point_of_sale_id"
+                        (change)="onToChanged('pos')">
+                  <option [ngValue]="null">POS — aucun</option>
+                  <option *ngFor="let p of posList" [ngValue]="p.id">{{ p.code }} — {{ p.name }}</option>
+                </select>
+              </div>
+
+              <div class="hint">Requis pour IN / TRANSFER</div>
+            </div>
+          </div>
+
+          <!-- LINES -->
+          <div class="lines">
+
+            <div class="lines-head">
+              <h4>Lignes de mouvement</h4>
+              <button type="button" class="btn-light" (click)="addLine()">
+                <i class="fas fa-plus"></i> Ajouter une ligne
+              </button>
+            </div>
+
+            <div class="line-card" *ngFor="let l of lines; let i = index">
+
+              <div class="line-grid">
+
+                <!-- Produit -->
+                <div class="line-field">
+                  <label>Produit</label>
+                  <select class="form-control form-select"
+                          [(ngModel)]="l.product_id"
+                          [ngModelOptions]="{standalone:true}">
+                    <option [ngValue]="null">— choisir —</option>
+                    <option *ngFor="let p of products" [ngValue]="p.id">
+                      {{ p.sku }} — {{ p.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Unité -->
+                <div class="line-field">
+                  <label>Unité</label>
+                  <select class="form-control form-select"
+                          [(ngModel)]="l.unit_id"
+                          [ngModelOptions]="{standalone:true}">
+                    <option [ngValue]="null">— choisir —</option>
+                    <option *ngFor="let u of units" [ngValue]="u.id">
+                      {{ u.name }} ({{ u.symbol }})
+                    </option>
+                  </select>
+                </div>
+
+                <!-- Quantité -->
+                <div class="line-field qty">
+                  <label>Quantité</label>
+                  <input type="number"
+                         class="form-control form-input"
+                         [(ngModel)]="l.qty"
+                         [ngModelOptions]="{standalone:true}"
+                         min="0.001"
+                         step="0.001">
+                </div>
+
+                <!-- Action -->
+                <div class="line-action">
+                  <button type="button"
+                          class="btn-icon danger"
+                          (click)="removeLine(i)"
+                          title="Supprimer la ligne">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </ng-container>
+
+        <!-- EDIT -->
+        <ng-container *ngIf="editing">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Statut</label>
+              <select class="form-control form-select" formControlName="status">
+                <option value="POSTED">POSTED</option>
+                <option value="DRAFT">DRAFT</option>
+                <option value="CANCELED">CANCELED</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Note</label>
+              <input class="form-control form-input" formControlName="note">
+            </div>
+          </div>
+        </ng-container>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button class="btn-primary" type="submit" [disabled]="loading || form.invalid">
+            <span *ngIf="!loading">Enregistrer</span>
+            <div class="spinner" *ngIf="loading"></div>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</section>

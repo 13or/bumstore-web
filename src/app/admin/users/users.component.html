@@ -1,0 +1,251 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Utilisateurs</h2>
+      <p>Gestion des comptes, POS, rôles et reset password</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input"
+           placeholder="Rechercher (nom, username, email, phone)…"
+           (input)="onSearchChange($event)">
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i> Nouvel utilisateur
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>POS</th>
+        <th>Actif</th>
+        <th width="190">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let u of pageUsers">
+        <td>{{ u.name }}</td>
+        <td>{{ u.username || '—' }}</td>
+        <td>{{ u.email || '—' }}</td>
+        <td>
+          <span *ngIf="u.point_of_sale?.name">{{ u.point_of_sale?.name }}</span>
+          <span *ngIf="!u.point_of_sale?.name">—</span>
+        </td>
+
+        <td>
+          <label class="switch">
+            <input type="checkbox"
+                   [(ngModel)]="u.is_active"
+                   (change)="onToggleActive(u)">
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td class="actions">
+          <button class="btn-icon" (click)="openEditModal(u)" title="Modifier">
+            <i class="fas fa-edit"></i>
+          </button>
+
+          <button class="btn-icon" (click)="openRolesModal(u)" title="Rôles">
+            <i class="fas fa-user-shield"></i>
+          </button>
+
+          <button class="btn-icon warning" (click)="openResetModal(u)" title="Reset password">
+            <i class="fas fa-key"></i>
+          </button>
+
+          <button class="btn-icon danger" (click)="deleteUser(u)" title="Supprimer">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageUsers.length === 0">
+        <td colspan="6" class="empty">Aucun utilisateur</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- =================== MODAL USER =================== -->
+<div class="modal-backdrop" *ngIf="modalOpen">
+  <div class="modal-card" #modalCard>
+
+    <div class="modal-header">
+      <div>
+        <h3>{{ editing ? 'Modifier utilisateur' : 'Nouvel utilisateur' }}</h3>
+        <p>Créer / mettre à jour un compte</p>
+      </div>
+      <button class="btn-close" (click)="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name" placeholder="Nom complet">
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input class="form-control form-input" formControlName="username" placeholder="username">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control form-input" formControlName="email" placeholder="email@domaine.com">
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input class="form-control form-input" formControlName="phone" placeholder="+243...">
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input class="form-control form-input" type="password" formControlName="password"
+                 [placeholder]="editing ? 'Laisser vide si inchangé' : 'Mot de passe'">
+        </div>
+
+        <div class="form-group">
+          <label>Point de vente</label>
+          <select class="form-control form-select" formControlName="point_of_sale_id">
+            <option [ngValue]="null">— Aucun —</option>
+            <option *ngFor="let p of pointsOfSale" [ngValue]="p.id">
+              {{ p.name }} ({{ p.code }})
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group inline">
+          <label class="inline-check">
+            <input type="checkbox" formControlName="is_active">
+            Actif
+          </label>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- =================== MODAL ROLES =================== -->
+<div class="modal-backdrop" *ngIf="rolesModalOpen">
+  <div class="modal-card">
+
+    <div class="modal-header">
+      <div>
+        <h3>Rôles</h3>
+        <p>{{ selectedUserForRoles?.name }}</p>
+      </div>
+      <button class="btn-close" (click)="closeRolesModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="roles-grid">
+        <label class="role-item" *ngFor="let r of availableRoles">
+          <input type="checkbox"
+                 [checked]="hasRole(r)"
+                 (change)="toggleRole(r)">
+          <span>{{ r }}</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-light" (click)="closeRolesModal()">Annuler</button>
+      <button class="btn-primary" (click)="saveRoles()" [disabled]="loading">
+        Enregistrer
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- =================== MODAL RESET PASSWORD =================== -->
+<div class="modal-backdrop" *ngIf="resetModalOpen">
+  <div class="modal-card">
+
+    <div class="modal-header">
+      <div>
+        <h3>Réinitialiser le mot de passe</h3>
+        <p>{{ resetUser?.name }}</p>
+      </div>
+      <button class="btn-close" (click)="closeResetPassword()">×</button>
+    </div>
+
+    <form [formGroup]="resetForm"
+          (ngSubmit)="submitResetPassword()">
+
+      <div class="form-group">
+        <label>Nouveau mot de passe</label>
+        <input type="password"
+               class="form-control"
+               formControlName="password">
+      </div>
+
+      <div class="form-group">
+        <label>Confirmer le mot de passe</label>
+        <input type="password"
+               class="form-control"
+               formControlName="password_confirmation">
+      </div>
+
+      <div class="state error" *ngIf="passwordMismatch">
+        Les mots de passe ne correspondent pas
+      </div>
+
+      <div class="modal-actions">
+        <button type="button"
+                class="btn-light"
+                (click)="closeResetPassword()">
+          Annuler
+        </button>
+
+        <button type="submit"
+                class="btn-primary"
+                [disabled]="resetForm.invalid">
+          Mettre à jour
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+<div class="toast-viewport" aria-live="polite" aria-atomic="true">
+  <div
+    class="toast"
+    *ngFor="let t of (toast.toasts$ | async); trackBy: trackById"
+    [class.success]="t.type === 'success'"
+    [class.error]="t.type === 'error'"
+    [class.warning]="t.type === 'warning'"
+    [class.info]="t.type === 'info'"
+    (click)="toast.dismiss(t.id)"
+  >
+    <div class="toast-head">
+      <div class="toast-title">
+        {{ t.title || (t.type | uppercase) }}
+      </div>
+
+      <button type="button" class="toast-close" (click)="$event.stopPropagation(); toast.dismiss(t.id)">
+        ✕
+      </button>
+    </div>
+
+    <div class="toast-msg">
+      {{ t.message }}
+    </div>
+  </div>
+</div>

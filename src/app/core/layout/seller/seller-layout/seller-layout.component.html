@@ -1,0 +1,99 @@
+<div class="admin-container" [class.sidebar-collapsed]="!sidebarOpen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <img
+        *ngIf="companyLogo; else defaultLogo"
+        [src]="companyLogo"
+        alt="Logo entreprise">
+
+      <ng-template #defaultLogo>
+        <img src="/assets/images/logo.png" alt="Logo">
+      </ng-template>
+
+      <span class="title" *ngIf="sidebarOpen">
+        {{ companyName }}
+      </span>
+    </div>
+
+    <!-- MENU (inchangé) -->
+    <nav class="menu">
+
+      <a routerLink="/seller/dashboard" routerLinkActive="active">
+        <i class="fas fa-home"></i>
+        <span *ngIf="sidebarOpen">Dashboard</span>
+      </a>
+
+      <a routerLink="/seller/pos-sale" routerLinkActive="active">
+        <i class="fas fa-bank"></i>
+        <span *ngIf="sidebarOpen">Vente</span>
+      </a>
+
+      <a routerLink="/seller/pos-reports-sales" routerLinkActive="active">
+        <i class="fas fa-box"></i>
+        <span *ngIf="sidebarOpen">Rapport vente</span>
+      </a>
+
+      <a routerLink="/seller/pos-products" routerLinkActive="active">
+        <i class="fas fa-box"></i>
+        <span *ngIf="sidebarOpen">Produits</span>
+      </a>
+
+      <a routerLink="/seller/pos-stock" routerLinkActive="active">
+        <i class="fas fa-boxes"></i>
+        <span *ngIf="sidebarOpen">Mon stock</span>
+      </a>
+
+
+      <a routerLink="/seller/profile" routerLinkActive="active">
+        <i class="fas fa-user"></i>
+        <span *ngIf="sidebarOpen">Profile</span>
+      </a>
+
+    </nav>
+
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="right">
+        <div class="user-box" (click)="toggleDropdown()">
+
+          <div class="info" *ngIf="sidebarOpen">
+            <div class="name">{{ userName }}</div>
+            <div class="role">{{ userRole }}</div>
+          </div>
+
+          <div class="avatar">
+            <i class="fas fa-user-circle"></i>
+          </div>
+
+          <div class="dropdown" *ngIf="dropdownOpen">
+            <button routerLink="/seller/profile">
+              <i class="fas fa-user"></i>
+              Profile
+            </button>
+            <button (click)="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+              Déconnexion
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<section class="dashboard-page">
+
+  <h2>Tableau de bord</h2>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card sales">
+      <div class="label">Ventes aujourd’hui</div>
+      <div class="value">{{ kpi.sales | number:'1.0-0' }}</div>
+    </div>
+
+    <div class="kpi-card purchases">
+      <div class="label">Achats aujourd’hui</div>
+      <div class="value">{{ kpi.purchases | number:'1.0-0' }}</div>
+    </div>
+
+    <div class="kpi-card cash">
+      <div class="label">Cash net</div>
+      <div class="value">{{ kpi.cashNet | number:'1.0-0' }}</div>
+    </div>
+
+    <div class="kpi-card alert">
+      <div class="label">Alertes stock</div>
+      <div class="value">{{ kpi.stockAlerts }}</div>
+    </div>
+
+  </div>
+
+  <!-- CAISSE -->
+  <div class="panel">
+    <h3>Résumé caisse</h3>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Devise</th>
+        <th>Entrées</th>
+        <th>Sorties</th>
+        <th>Net</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let c of cashSummary">
+        <td>{{ c.currency }}</td>
+        <td class="in">{{ c.in }}</td>
+        <td class="out">{{ c.out }}</td>
+        <td class="net">{{ c.net }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>

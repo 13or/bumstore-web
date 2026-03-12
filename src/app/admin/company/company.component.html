@@ -1,0 +1,130 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Entreprise</h2>
+      <p>Identité & informations officielles</p>
+    </div>
+  </div>
+
+  <div class="card company-card">
+
+    <!-- ✅ FORM WRAPPER OBLIGATOIRE -->
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <div class="company-logo">
+        <div class="company-logo-preview" [class.empty]="!logoPreview">
+          <img *ngIf="logoPreview" [src]="logoPreview" />
+          <span *ngIf="!logoPreview">Aucun logo</span>
+        </div>
+
+        <div class="company-logo-actions">
+          <input type="file" accept="image/*" (change)="onLogoChange($event)" />
+          <button class="btn-light" *ngIf="logoPreview" (click)="removeLogo()">
+            Supprimer le logo
+          </button>
+        </div>
+      </div>
+
+      <!-- INFOS GÉNÉRALES -->
+      <div class="company-section">
+        <h3 class="company-section-title">Informations générales</h3>
+
+        <div class="company-grid">
+          <div class="form-group">
+            <label>Nom de l’entreprise</label>
+            <input class="form-input" formControlName="name" />
+          </div>
+
+          <div class="form-group">
+            <label>Adresse</label>
+            <input class="form-input" formControlName="address" />
+          </div>
+
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input class="form-input" formControlName="phone" />
+          </div>
+
+          <div class="form-group">
+            <label>WhatsApp</label>
+            <input class="form-input" formControlName="whatsapp" />
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input class="form-input" formControlName="email" />
+          </div>
+
+          <div class="form-group">
+            <label>Site web</label>
+            <input class="form-input" formControlName="website_url" />
+          </div>
+
+          <div class="form-group">
+            <label>Id Nat</label>
+            <input class="form-input" formControlName="idnat" />
+          </div>
+
+          <div class="form-group">
+            <label>RCCM</label>
+            <input class="form-input" formControlName="rccm" />
+          </div>
+
+          <div class="form-group">
+            <label>N° Impot</label>
+            <input class="form-input" formControlName="tax_number" />
+          </div>
+        </div>
+      </div>
+
+      <!-- RÉSEAUX SOCIAUX -->
+      <div class="company-section">
+        <h3 class="company-section-title">Réseaux sociaux</h3>
+
+        <div class="company-socials">
+          <div class="social-input">
+            <i class="fab fa-facebook"></i>
+            <input class="form-input" placeholder="Facebook"
+                   formControlName="facebook_url" />
+          </div>
+
+          <div class="social-input">
+            <i class="fab fa-instagram"></i>
+            <input class="form-input" placeholder="Instagram"
+                   formControlName="instagram_url" />
+          </div>
+
+          <div class="social-input">
+            <i class="fab fa-tiktok"></i>
+            <input class="form-input" placeholder="TikTok"
+                   formControlName="tiktok_url" />
+          </div>
+
+          <div class="social-input">
+            <i class="fab fa-twitter"></i>
+            <input class="form-input" placeholder="X / Twitter"
+                   formControlName="x_url" />
+          </div>
+
+          <div class="social-input">
+            <i class="fab fa-youtube"></i>
+            <input class="form-input" placeholder="YouTube"
+                   formControlName="youtube_url" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="company-actions">
+        <button class="btn-primary"
+                type="submit"
+                [disabled]="form.invalid || loading">
+          <i class="fas fa-save"></i>
+          Enregistrer les modifications
+        </button>
+      </div>
+
+    </form>
+  </div>
+</section>

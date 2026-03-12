@@ -1,0 +1,55 @@
+<div class="ticket-preview">
+
+  <div class="top">
+    <span class="title">Ticket POS (80mm)</span>
+
+    <button class="btn-print" (click)="print()">
+      🖨 Imprimer
+    </button>
+  </div>
+
+  <div class="paper">
+
+    <!-- ENTREPRISE -->
+    <div class="center">
+      <img *ngIf="company?.logo_url" [src]="company.logo_url" class="logo">
+      <div class="bold">{{ company?.name || 'Entreprise' }}</div>
+      <div class="muted">{{ company?.address }}</div>
+      <div class="muted">{{ company?.phone }}</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- META -->
+    <div class="kv"><span>Ticket</span><span class="bold">{{ ticket.number }}</span></div>
+    <div class="kv" *ngIf="ticket.pos_name"><span>POS</span><span>{{ ticket.pos_name }}</span></div>
+    <div class="kv" *ngIf="ticket.seller_name"><span>Vendeur</span><span>{{ ticket.seller_name }}</span></div>
+    <div class="kv" *ngIf="ticket.client_name"><span>Client</span><span>{{ ticket.client_name }}</span></div>
+
+    <div class="sep"></div>
+
+    <!-- LIGNES -->
+    <div class="row" *ngFor="let it of ticket.items">
+      <div>
+        <div class="name">{{ it.name }}</div>
+        <div class="sub">{{ it.qty }} {{ it.unit }}</div>
+      </div>
+      <div class="amt">{{ it.line_total }} {{ ticket.currency_code }}</div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- TOTAL -->
+    <div class="total">
+      <span>TOTAL</span>
+      <span>{{ ticket.total_amount }} {{ ticket.currency_code }}</span>
+    </div>
+
+    <div class="kv"><span>Payé</span><span>{{ ticket.paid_amount }}</span></div>
+
+    <div class="sep"></div>
+
+    <div class="footer">Merci pour votre achat</div>
+
+  </div>
+</div>

@@ -1,0 +1,174 @@
+<section class="container page-admin">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Catégories</h2>
+      <p>Gestion des catégories produits</p>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <input
+      class="search-input"
+      placeholder="Rechercher une catégorie…"
+      (input)="onSearchChange($event)" />
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      Nouvelle catégorie
+    </button>
+  </div>
+
+  <!-- STATE -->
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div>
+    Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    {{ error }}
+  </div>
+
+  <!-- TABLE -->
+  <div class="card" *ngIf="!loading && !error">
+
+    <!-- scroll container -->
+    <div class="table-wrapper">
+      <table class="table-admin">
+
+        <thead>
+        <tr>
+          <th class="col-name">#ID</th>
+          <th class="col-name">Catégorie</th>
+          <th class="col-active">Active</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let c of pageCategories">
+
+          <!-- NAME / TREE -->
+          <td class="center">
+            {{c.id}}
+          </td>
+          <td>
+            <div class="tree-row" [style.paddingLeft.px]="c.level * 20">
+
+              <button
+                *ngIf="c.children?.length"
+                class="btn-icon tree-toggle"
+                (click)="toggle(c)">
+                <i class="fas"
+                   [class.fa-chevron-right]="!expanded[c.id]"
+                   [class.fa-chevron-down]="expanded[c.id]"></i>
+              </button>
+
+              <span *ngIf="!c.children?.length" class="tree-spacer"></span>
+
+              <span class="cat-name">{{ c.name }}</span>
+
+              <span
+                class="badge"
+                [ngClass]="c.parent_id ? 'badge-child' : 'badge-root'">
+                {{ c.parent_id ? 'Sous-catégorie' : 'Racine' }}
+              </span>
+
+              <span
+                *ngIf="c.products_count !== undefined"
+                class="badge badge-products">
+                {{ c.products_count }}
+              </span>
+
+            </div>
+          </td>
+
+          <!-- ACTIVE -->
+          <td class="center">
+            <label class="switch">
+              <input
+                type="checkbox"
+                [(ngModel)]="c.is_active"
+                (change)="onToggleActive(c)">
+              <span class="slider"></span>
+            </label>
+          </td>
+
+          <!-- ACTIONS -->
+          <td class="center">
+            <div class="actions">
+              <button class="btn-icon" (click)="openEditModal(c)">
+                <i class="fas fa-edit"></i>
+              </button>
+
+              <button
+                class="btn-icon danger"
+                [disabled]="c.children?.length"
+                (click)="deleteCategory(c)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="pageCategories.length === 0">
+          <td colspan="3" class="empty">Aucune catégorie</td>
+        </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL (inchangé) -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card" #modalCard>
+      <div class="modal-header">
+        <h3>{{ editing ? 'Modifier' : 'Nouvelle catégorie' }}</h3>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie parente</label>
+          <select class="form-control form-select" formControlName="parent_id">
+            <option [ngValue]="null">— Racine —</option>
+            <option *ngFor="let c of flatCategories" [ngValue]="c.id">
+              {{ '—'.repeat(c.level) }} {{ c.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" formControlName="is_active">
+            Active
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button class="btn-primary" type="submit" [disabled]="form.invalid || loading">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>

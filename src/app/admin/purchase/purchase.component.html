@@ -1,0 +1,209 @@
+<section class="page-admin">
+
+  <!-- ================= HEADER ================= -->
+  <div class="page-header">
+    <div>
+      <h2>Achats fournisseurs</h2>
+      <p>Création, validation et suivi des achats</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      Nouvel achat
+    </button>
+  </div>
+
+  <!-- ================= TOOLBAR ================= -->
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <i class="fas fa-search search-icon"></i>
+      <input
+        class="search-input"
+        placeholder="Rechercher achat, fournisseur…"
+        (input)="onSearchChange($event)"
+      />
+    </div>
+  </div>
+
+  <!-- ================= STATE ================= -->
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div>
+    Chargement…
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="card" *ngIf="!loading">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>#</th>
+        <th>Fournisseur</th>
+        <th>Dépôt</th>
+        <th>Devise</th>
+        <th>Total</th>
+        <th>Payé</th>
+        <th>Statut</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let p of pagePurchases">
+        <td>{{ p.id }}</td>
+        <td>{{ p.supplier?.name }}</td>
+        <td>{{ p.depot?.name }}</td>
+        <td>{{ p.currency?.code }}</td>
+        <td>{{ p.total_amount | number:'1.2-2' }}</td>
+        <td>{{ p.paid_amount | number:'1.2-2' }}</td>
+        <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'badge-root': p.status === 'DRAFT',
+                    'badge-products': p.status === 'PAID',
+                    'badge-child': p.status === 'PARTIAL'
+                  }">
+              {{ p.status }}
+            </span>
+        </td>
+        <td>
+          <button
+            class="btn-icon"
+            title="Poster achat"
+            *ngIf="p.status === 'DRAFT'"
+            (click)="postPurchase(p)">
+            <i class="fas fa-check"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pagePurchases.length === 0">
+        <td colspan="8" class="empty">Aucun achat</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <!-- ================= PAGINATION ================= -->
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-backdrop" *ngIf="modalOpen">
+  <div class="modal-card">
+
+    <div class="modal-header">
+      <h3>Nouvel achat fournisseur</h3>
+      <button class="btn-close" (click)="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="form">
+
+      <!-- Fournisseur -->
+      <div class="form-group">
+        <label>Fournisseur</label>
+        <select class="form-select" formControlName="supplier_id">
+          <option [ngValue]="null">Sélectionner</option>
+          <option *ngFor="let s of suppliers" [value]="s.id">
+            {{ s.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Dépôt -->
+      <div class="form-group">
+        <label>Dépôt</label>
+        <select class="form-select" formControlName="depot_id">
+          <option [ngValue]="null">Sélectionner</option>
+          <option *ngFor="let d of depots" [value]="d.id">
+            {{ d.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Devise -->
+      <div class="form-group">
+        <label>Devise</label>
+        <select class="form-select" formControlName="currency_id">
+          <option [ngValue]="null">Sélectionner</option>
+          <option *ngFor="let c of currencies" [value]="c.id">
+            {{ c.code }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Lignes -->
+      <div class="lines" formArrayName="items">
+        <div
+          class="line-card"
+          *ngFor="let it of items.controls; let i = index"
+          [formGroupName]="i">
+          <label>Ligne {{ i + 1 }}</label>
+          <div class="line-grid mt-3">
+
+            <div class="line-field">
+              <label>Produit</label>
+              <select class="form-select" formControlName="product_id">
+                <option [ngValue]="null">Choisir...</option>
+                <option *ngFor="let p of products" [value]="p.id">
+                  {{ p.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="line-field">
+              <label>Unité de mesure</label>
+              <select class="form-select" formControlName="unit_id">
+                <option [ngValue]="null">Choisir...</option>
+                <option *ngFor="let u of units" [value]="u.id">
+                  {{ u.symbol }}
+                </option>
+              </select>
+            </div>
+
+            <div class="line-field">
+              <label>Quantité</label>
+              <input class="form-input" type="number" formControlName="qty" placeholder="0.0">
+            </div>
+            <div class="line-field">
+              <label>Coût unitaire</label>
+              <input class="form-input" type="number" formControlName="unit_cost">
+            </div>
+
+            <div class="line-field">
+              <div class="badge badge-products">
+                {{ lineTotal(i) | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="line-field">
+              <button class="btn-icon danger" type="button" (click)="removeItem(i)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-light" type="button" (click)="addItem()">
+        + Ajouter ligne
+      </button>
+
+      <div class="badge badge-root">
+        Total : {{ total() | number:'1.2-2' }}
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-light" type="button" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" type="button" (click)="submit()">Enregistrer</button>
+      </div>
+
+    </form>
+  </div>
+</div>

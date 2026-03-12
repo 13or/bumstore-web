@@ -1,0 +1,131 @@
+<section class="ledger-page">
+
+  <div class="page-header">
+    <h2>Plan comptable</h2>
+    <button class="btn-success" (click)="openCreate()">
+      + Nouveau compte
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">
+    Chargement…
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">
+    {{ error }}
+  </div>
+
+  <!-- TABLE -->
+  <table *ngIf="!loading && accounts.length">
+
+    <thead>
+    <tr>
+      <th>Code</th>
+      <th>Nom</th>
+      <th>Type</th>
+      <th>Actif</th>
+      <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr *ngFor="let a of accounts">
+      <td class="code">{{ a.code }}</td>
+      <td>{{ a.name }}</td>
+      <td>{{ a.type }}</td>
+      <td>
+        <label class="switch">
+          <input
+            type="checkbox"
+            [checked]="a.is_active"
+            (change)="toggleActive(a, $event)"
+          >
+          <span class="slider"></span>
+        </label>
+      </td>
+      <td>
+        <button class="btn btn-primary" (click)="openEdit(a)">
+          Modifier
+        </button>
+      </td>
+    </tr>
+    </tbody>
+
+  </table>
+
+  <!-- EMPTY -->
+  <div *ngIf="!loading && !accounts.length" class="state empty">
+    Aucun compte comptable
+  </div>
+
+</section>
+
+<!-- MODAL -->
+<div class="modal-backdrop" *ngIf="modalOpen">
+  <div class="modal-card">
+
+    <h3>{{ editing ? 'Modifier' : 'Nouveau' }} compte</h3>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+
+      <div class="form-grid">
+
+        <!-- CODE -->
+        <div class="form-field">
+          <label>Code comptable</label>
+          <input
+            formControlName="code"
+            [readonly]="editing"
+            placeholder="Ex: 101"
+          >
+          <small *ngIf="editing">Code non modifiable</small>
+        </div>
+
+        <!-- NOM -->
+        <div class="form-field">
+          <label>Nom du compte</label>
+          <input
+            formControlName="name"
+            placeholder="Ex: Caisse principale"
+          >
+        </div>
+
+        <!-- TYPE -->
+        <div class="form-field">
+          <label>Type</label>
+          <select formControlName="type">
+            <option value="ASSET">Actif</option>
+            <option value="LIABILITY">Passif</option>
+            <option value="EQUITY">Capitaux</option>
+            <option value="INCOME">Revenu</option>
+            <option value="EXPENSE">Charge</option>
+          </select>
+        </div>
+
+        <!-- ACTIF -->
+        <div class="form-field">
+          <label>Statut</label>
+          <label class="switch">
+            <input type="checkbox" formControlName="is_active">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="close()">
+          Annuler
+        </button>
+
+        <button type="submit" class="btn-primary" [disabled]="form.invalid">
+          Enregistrer
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>

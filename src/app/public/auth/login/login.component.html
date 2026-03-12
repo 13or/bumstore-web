@@ -1,0 +1,73 @@
+<section class="auth-page">
+  <div class="auth-container">
+
+    <div class="auth-banner d-none d-lg-flex">
+      <img src="/assets/images/index-1.jpg" alt="Bumstore Login"/>
+      <div class="banner-overlay">
+        <h2>Bienvenue chez Bumstore</h2>
+        <p>Créez votre compte pour découvrir tout le potentiel de Bumstore.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-card">
+
+      <div class="header">
+        <h2>Connexion</h2>
+        <p>Accédez à votre espace en toute sécurité</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+
+        <div class="form-group">
+          <label>Username, Téléphone ou Email</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="login"
+            placeholder="login"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input
+            type="password"
+            class="form-control"
+            formControlName="password"
+            placeholder="******"
+          />
+        </div>
+
+        <div class="options">
+          <label class="remember">
+            <input type="checkbox" formControlName="rememberMe" />
+            <span>Se souvenir de moi</span>
+          </label>
+
+          <a routerLink="/auth/forgot" class="forgot-link">
+            Mot de passe oublié ?
+          </a>
+        </div>
+
+        <!-- 🔥 FIX ANGULAR -->
+        <button
+          class="btn-submit"
+          type="submit"
+          [attr.disabled]="loading ? '' : null"
+        >
+          <ng-container *ngIf="!loading">Se connecter</ng-container>
+          <div class="spinner" *ngIf="loading"></div>
+        </button>
+
+        <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+        <div class="bottom-text">
+          Pas encore de compte ?
+          <a routerLink="/auth/register">Créer un compte</a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,87 @@
+<section class="report-page">
+
+  <h2>Rapport des ventes</h2>
+
+  <!-- FILTRES -->
+  <div class="filters">
+
+    <div>
+      <label>Du</label>
+      <input type="date" [(ngModel)]="filters.from">
+    </div>
+
+    <div>
+      <label>Au</label>
+      <input type="date" [(ngModel)]="filters.to">
+    </div>
+
+    <div>
+      <label>Point de vente</label>
+      <select [(ngModel)]="filters.point_of_sale_id">
+        <option [ngValue]="null">Tous</option>
+        <option *ngFor="let p of pointOfSales" [ngValue]="p.id">
+          {{ p.name }}
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label>Devise</label>
+      <select [(ngModel)]="filters.currency_id">
+        <option [ngValue]="null">Toutes</option>
+        <option *ngFor="let c of currencies" [ngValue]="c.id">
+          {{ c.code }}
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label>Vendeur</label>
+      <select [(ngModel)]="filters.seller_id">
+        <option [ngValue]="null">Tous</option>
+        <option *ngFor="let s of sellers" [ngValue]="s.id">
+          {{ s.name }}
+        </option>
+      </select>
+    </div>
+
+    <button class="btn-primary" (click)="load()">Filtrer</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary" *ngIf="summary.length">
+    <div class="card" *ngFor="let s of summary">
+      <strong>{{ s.currency }}</strong>
+      <div>Total : {{ s.total_amount }}</div>
+      <div>Payé : {{ s.paid_amount }}</div>
+      <div>Impayé : {{ s.unpaid_amount }}</div>
+      <div>Ventes : {{ s.count }}</div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <table *ngIf="rows.length">
+    <thead>
+    <tr>
+      <th>Date</th>
+      <th>Client</th>
+      <th>POS</th>
+      <th>Total</th>
+      <th>Payé</th>
+      <th>Devise</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr *ngFor="let r of rows">
+      <td>{{ r.sold_at | date:'dd/MM/yyyy HH:mm' }}</td>
+      <td>{{ r.client_name }}</td>
+      <td>{{ r.point_of_sale?.name }}</td>
+      <td>{{ r.total_amount }}</td>
+      <td>{{ r.paid_amount }}</td>
+      <td>{{ r.currency?.code }}</td>
+    </tr>
+    </tbody>
+  </table>
+
+</section>

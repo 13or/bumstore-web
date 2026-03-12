@@ -1,0 +1,99 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Stock</h2>
+      <p>État des stocks par produit et emplacement</p>
+    </div>
+  </div>
+
+
+  <div class="toolbar">
+
+    <div class="">
+      <label class="btn-light">
+        <i class="fas fa-file-excel"></i> Import un stock initial en Excel
+        <input
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          hidden
+          (change)="onImportSelected($event)">
+      </label>
+
+      <button
+        class="btn-primary"
+        [disabled]="!importFile"
+        (click)="importProducts()">
+        Importer
+      </button>
+    </div>
+
+    <input
+      class="search-input"
+      placeholder="Produit, dépôt, point de vente…"
+      (input)="onSearchChange($any($event.target).value)" />
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Unité</th>
+        <th>Emplacement</th>
+        <th>Qté</th>
+        <th>Min</th>
+        <th>Max</th>
+        <th width="80">Statut</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let b of pageBalances">
+        <td>{{ b.product?.name }}</td>
+        <td>{{ b.unit?.symbol || b.unit?.name }}</td>
+        <td>
+          <span class="badge badge-root">{{ getLocation(b) }}</span>
+        </td>
+
+        <td class="qty">{{ b.qty }}</td>
+
+        <td>
+          <input type="number"
+                 [(ngModel)]="b.min_qty"
+                 (blur)="saveMinMax(b)" />
+        </td>
+
+        <td>
+          <input type="number"
+                 [(ngModel)]="b.max_qty"
+                 (blur)="saveMinMax(b)" />
+        </td>
+
+        <td>
+            <span class="badge"
+                  [ngClass]="getStatus(b)">
+              {{ getStatus(b) | uppercase }}
+            </span>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageBalances.length === 0">
+        <td colspan="7" class="empty">Aucun stock</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,129 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Dépôts</h2>
+      <p>Gestion des dépôts et stocks</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input"
+           placeholder="Rechercher un dépôt…"
+           (input)="onSearchChange($event)" />
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i> Nouveau dépôt
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Code</th>
+        <th>Adresse</th>
+        <th>Stock</th>
+        <th>Actif</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let d of pageDepots">
+        <td>{{ d.name }}</td>
+        <td><strong>{{ d.code }}</strong></td>
+        <td>{{ d.address || '—' }}</td>
+        <td>
+            <span class="badge-products">
+              {{ d.stock_balances_count || 0 }}
+            </span>
+        </td>
+        <td>
+          <label class="switch">
+            <input type="checkbox"
+                   [(ngModel)]="d.is_active"
+                   (change)="onToggleActive(d)">
+            <span class="slider"></span>
+          </label>
+        </td>
+        <td>
+          <button class="btn-icon" (click)="openEditModal(d)">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon danger"
+                  (click)="deleteDepot(d)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pageDepots.length === 0">
+        <td colspan="6" class="empty">Aucun dépôt</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card" #modalCard>
+
+      <div class="modal-header">
+        <h3>{{ editing ? 'Modifier le dépôt' : 'Nouveau dépôt' }}</h3>
+        <button class="btn-close" (click)="closeModal()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name">
+        </div>
+
+        <div class="form-group">
+          <label>Code</label>
+          <input class="form-control form-input" formControlName="code">
+        </div>
+
+        <div class="form-group">
+          <label>Adresse</label>
+          <input class="form-control form-input" formControlName="address">
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" formControlName="is_active">
+            Actif
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary"
+                  [disabled]="form.invalid || loading">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</section>

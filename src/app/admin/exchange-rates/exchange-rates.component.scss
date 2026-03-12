@@ -1,0 +1,14 @@
+@import '../../shared/admin-base';
+
+.badge-rate {
+  font-weight: 600;
+  font-family: monospace;
+  background: rgba(99,102,241,.15);
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.badge-date {
+  font-size: 12px;
+  opacity: .8;
+}

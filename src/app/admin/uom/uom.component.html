@@ -1,0 +1,156 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Unités de mesure</h2>
+      <p>Gestion des unités de mesure Bumstore</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input
+      class="search-input"
+      placeholder="Rechercher..."
+      (input)="onSearchChange($event)" />
+
+    <div class="right">
+      <button class="btn-primary" (click)="openCreateModal()">
+        <i class="fas fa-plus"></i>
+        Nouvelle unité
+      </button>
+    </div>
+  </div>
+
+  <!-- State -->
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    <i class="fas fa-exclamation-triangle"></i>
+    {{ error }}
+  </div>
+
+  <!-- TABLE -->
+  <div class="card" *ngIf="!loading && !error">
+    <div class="table-wrapper">
+      <table class="table-admin">
+        <thead>
+        <tr>
+          <th (click)="changeSort('id')">
+            #
+            <span class="sort-icon" [class.active]="sortColumn === 'id'">
+            <i class="fas fa-sort-up" *ngIf="sortColumn === 'id' && sortDirection === 'asc'"></i>
+            <i class="fas fa-sort-down" *ngIf="sortColumn === 'id' && sortDirection === 'desc'"></i>
+          </span>
+          </th>
+          <th (click)="changeSort('name')">
+            Nom de l'unité
+            <span class="sort-icon" [class.active]="sortColumn === 'name'">
+            <i class="fas fa-sort-up" *ngIf="sortColumn === 'name' && sortDirection === 'asc'"></i>
+            <i class="fas fa-sort-down" *ngIf="sortColumn === 'name' && sortDirection === 'desc'"></i>
+          </span>
+          </th>
+          <th (click)="changeSort('symbol')">
+            Symbole
+            <span class="sort-icon" [class.active]="sortColumn === 'symbol'">
+            <i class="fas fa-sort-up" *ngIf="sortColumn === 'symbol' && sortDirection === 'asc'"></i>
+            <i class="fas fa-sort-down" *ngIf="sortColumn === 'symbol' && sortDirection === 'desc'"></i>
+          </span>
+          </th>
+          <th>
+            Actif
+          </th>
+          <th width="120">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let u of pageUnits; let i = index">
+          <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+          <td>{{ u.name }}</td>
+          <td>{{ u.symbol }}</td>
+          <td>
+            <label class="switch">
+              <input type="checkbox"
+                     [(ngModel)]="u.is_active"
+                     (change)="onToggleActive(u)">
+              <span class="slider"></span>
+            </label>
+          </td>
+          <td>
+            <button class="btn-icon" (click)="openEditModal(u)">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn-icon danger" (click)="deleteUnit(u)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="pageUnits.length === 0">
+          <td colspan="4" class="empty">Aucune unité trouvée.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- PAGINATION -->
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card modal-premium" #modalCard>
+      <div class="modal-header">
+        <div>
+          <h3>
+            {{ editing ? 'Modifier une unité' : 'Nouvelle unité de mesure' }}
+          </h3>
+          <p>Enregistrer une unité de mesure dans Bumstore</p>
+        </div>
+        <button class="btn-close" type="button" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-group">
+          <label>Nom de l'unité</label>
+          <input class="form-control form-input" formControlName="name" />
+        </div>
+
+        <div class="form-group">
+          <label>Symbole</label>
+          <input class="form-control form-input" formControlName="symbol" />
+        </div>
+
+        <div class="form-group">
+          <label>Activer ?</label>
+          <input type="checkbox" formControlName="is_active" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
+            <span *ngIf="!loading">
+              {{ editing ? 'Enregistrer' : 'Créer' }}
+            </span>
+            <div class="spinner" *ngIf="loading"></div>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>

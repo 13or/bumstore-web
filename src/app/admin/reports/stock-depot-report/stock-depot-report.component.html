@@ -1,0 +1,74 @@
+<section class="report-page">
+
+  <h2>Rapport stock dépôt</h2>
+
+  <!-- FILTRES -->
+  <div class="filters">
+
+    <div>
+      <label>Dépôt</label>
+      <select [(ngModel)]="filters.depot_id" (change)="load()">
+        <option *ngFor="let d of depots" [ngValue]="d.id">
+          {{ d.name }}
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label>Produit</label>
+      <input
+        type="text"
+        placeholder="Nom du produit…"
+        [(ngModel)]="filters.product_name">
+    </div>
+
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="filters.below_min" (change)="load()">
+      Sous le minimum
+    </label>
+
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="filters.above_max" (change)="load()">
+      Au-dessus du maximum
+    </label>
+
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">Chargement…</div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">{{ error }}</div>
+
+  <!-- TABLE -->
+  <table *ngIf="!loading && filteredRows.length">
+
+    <thead>
+    <tr>
+      <th>Produit</th>
+      <th>Unité</th>
+      <th>Quantité</th>
+      <th>Min</th>
+      <th>Max</th>
+      <th>Dépôt</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr *ngFor="let r of filteredRows">
+      <td>{{ r.product?.name }}</td>
+      <td>{{ r.unit?.name }}</td>
+      <td class="qty">{{ r.qty }}</td>
+      <td>{{ r.min_qty ?? '—' }}</td>
+      <td>{{ r.max_qty ?? '—' }}</td>
+      <td>{{ r.depot?.name }}</td>
+    </tr>
+    </tbody>
+
+  </table>
+
+  <div *ngIf="!loading && !filteredRows.length" class="state empty">
+    Aucun stock correspondant
+  </div>
+
+</section>

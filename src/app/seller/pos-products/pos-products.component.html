@@ -1,0 +1,75 @@
+<section class="pos-products-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Catalogue POS</h2>
+      <p class="subtitle">Produits disponibles au point de vente</p>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="filters">
+      <input
+        type="text"
+        placeholder="🔍 Rechercher produit ou SKU"
+        [(ngModel)]="search"
+      >
+
+      <select [(ngModel)]="selectedCategoryId">
+        <option [ngValue]="null">Toutes les catégories</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">
+          {{ c.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Chargement du catalogue…</span>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="error-state">
+    {{ error }}
+  </div>
+
+  <!-- GRID -->
+  <div class="products-grid" *ngIf="!loading && !error">
+
+    <div *ngIf="!filteredProducts().length" class="empty-state">
+      Aucun produit trouvé
+    </div>
+
+    <div class="product-card" *ngFor="let p of filteredProducts()">
+
+      <div class="image-wrapper">
+        <img [src]="p.image_url || '/assets/images/product.png'">
+      </div>
+
+      <div class="product-body">
+
+        <div class="product-header">
+          <h3>{{ p.name }}</h3>
+          <span class="sku">{{ p.sku }}</span>
+        </div>
+
+        <span class="category-badge">
+          {{ p.category?.name }}
+        </span>
+
+        <div class="prices">
+          <span class="price-pill" *ngFor="let pr of productPrices(p.id)">
+            {{ pr.price }} {{ pr.currency.code }}
+            <small>/ {{ pr.unit.name }}</small>
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

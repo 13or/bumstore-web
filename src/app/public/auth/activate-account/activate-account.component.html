@@ -1,0 +1,45 @@
+<section class="auth-luxe">
+
+  <!-- LEFT BANNER -->
+  <div class="auth-banner d-none d-lg-flex">
+    <img src="/assets/images/index-3.png" alt="Activation Bumstore">
+    <div class="banner-content">
+      <h2>Activez <span>votre compte</span></h2>
+      <p>Un code de vérification à 6 chiffres vous a été envoyé.</p>
+    </div>
+  </div>
+
+  <!-- CARD RIGHT -->
+  <div class="auth-card">
+
+    <div class="header">
+      <h2>Vérification</h2>
+      <p>Entrez le code reçu par {{ mode === 'conf_phone' ? 'SMS' : 'Email' }}</p>
+    </div>
+
+    <div class="otp-wrapper">
+      <div class="otp-box"
+           *ngFor="let box of otpControls; let i = index">
+        <input maxlength="1"
+               (input)="onOtpInput($event, i)"
+               (keydown)="onOtpKeyDown($event, i)"
+               [(ngModel)]="otp[i]"
+               #otpInput/>
+      </div>
+    </div>
+
+    <button class="btn-luxe" (click)="submit()" [disabled]="loading || otp.join('').length !== 6">
+      <span *ngIf="!loading">Confirmer</span>
+      <div class="loader-ring" *ngIf="loading"></div>
+    </button>
+
+    <div class="error-box" *ngIf="error">{{ error }}</div>
+
+    <div class="resend">
+      <span *ngIf="timer > 0">Renvoyer dans {{ timer }} sec</span>
+      <a *ngIf="timer === 0" (click)="resendCode()">Renvoyer le code</a>
+    </div>
+
+  </div>
+
+</section>

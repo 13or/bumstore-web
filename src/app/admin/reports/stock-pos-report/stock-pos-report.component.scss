@@ -1,0 +1,13 @@
+@import '../stock-depot-report/stock-depot-report.component.scss';
+
+.filters input[type="text"] {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.qty {
+  font-weight: 700;
+}

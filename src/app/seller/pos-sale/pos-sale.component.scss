@@ -1,0 +1,330 @@
+@import '../../shared/admin-base';
+
+/* ================= GRID ================= */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= PANELS ================= */
+
+.catalog-panel,
+.cart-panel {
+  background: linear-gradient(145deg, #1e1e2f, #1a1a26);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+
+/* ================= TOOLBAR ================= */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.search-input {
+  width: 340px;
+  height: 46px;
+  border-radius: 16px;
+  padding: 0 18px;
+  border: 1px solid rgba(102,126,234,.4);
+  background: rgba(255,255,255,.05);
+  color: white;
+  font-size: 15px;
+  transition: .2s;
+
+  &:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,.25);
+  }
+}
+
+.select {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05);
+  color: white;
+}
+
+/* ================= PRODUITS ================= */
+
+.catalog-panel {
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.product-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.04);
+  margin-bottom: 12px;
+  transition: all .2s ease;
+
+  &:hover {
+    background: rgba(255,255,255,.08);
+    transform: translateY(-2px);
+  }
+}
+
+.product-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.product-info img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+.product-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.product-meta {
+  font-size: 12px;
+  opacity: .6;
+}
+
+.price-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(102,126,234,.5);
+  background: rgba(102,126,234,.18);
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s;
+
+  &:hover {
+    background: rgba(102,126,234,.35);
+  }
+}
+
+/* ================= PANIER ================= */
+
+.cart-panel {
+  position: sticky;
+  top: 20px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+
+  label {
+    font-size: 12px;
+    opacity: .7;
+    margin-bottom: 6px;
+  }
+}
+
+.form-input {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.06);
+  color: white;
+  transition: .2s;
+
+  &:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,.25);
+  }
+}
+
+/* ================= LIGNES PANIER ================= */
+
+.cart-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.05);
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.line-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,.12);
+    color: white;
+    cursor: pointer;
+    transition: .2s;
+
+    &:hover {
+      background: rgba(255,255,255,.2);
+    }
+  }
+
+  span {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+
+/* ================= TOTAL ================= */
+
+.cart-total {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ================= BOUTON VENTE ================= */
+
+.btn-sale {
+  margin-top: 18px;
+  width: 100%;
+  height: 50px;
+  border-radius: 16px;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  cursor: pointer;
+  transition: .25s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(102,126,234,.4);
+  }
+
+  &:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.price-chip .unit {
+  font-size: 11px;
+  opacity: .8;
+  margin-left: 4px;
+}
+
+/* ================= EMPTY ================= */
+
+.empty-cart {
+  text-align: center;
+  opacity: .6;
+  padding: 20px;
+  font-size: 14px;
+}
+
+
+/* ================= SKELETON LOADER ================= */
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+}
+
+@media (max-width: 1100px) {
+  .skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skeleton-card {
+  height: 60px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: linear-gradient(
+      90deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+}
+
+.skeleton-cart-line {
+  height: 50px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(
+      90deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+}
+
+.skeleton-total {
+  height: 30px;
+  border-radius: 10px;
+  margin-top: 20px;
+  width: 60%;
+  background: linear-gradient(
+      90deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+}
+
+.skeleton-button {
+  height: 50px;
+  border-radius: 16px;
+  margin-top: 16px;
+  background: linear-gradient(
+      90deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.05)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

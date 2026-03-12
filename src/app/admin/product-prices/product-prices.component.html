@@ -1,0 +1,182 @@
+<section class="page-admin">
+
+  <div class="page-header">
+    <div>
+      <h2>Prix produits</h2>
+      <p>Gestion des prix par devise, unité et localisation (POS/Dépôt)</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <i class="fas fa-search search-icon"></i>
+      <input class="search-input" placeholder="Rechercher…" (input)="onSearchChange($event)">
+    </div>
+
+    <button class="btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i> Nouveau prix
+    </button>
+  </div>
+
+  <div class="state" *ngIf="loading">
+    <div class="spinner"></div> Chargement…
+  </div>
+
+  <div class="state error" *ngIf="!loading && error">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <div class="card" *ngIf="!loading && !error">
+    <table class="table-admin">
+      <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Localisation</th>
+        <th>Devise</th>
+        <th>Unité</th>
+        <th>Prix</th>
+        <th>Actif</th>
+        <th width="120">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let pp of pagePrices">
+        <td>
+          <div class="prod">
+            <div class="name">{{ pp.product?.name || '—' }}</div>
+            <div class="sub mono">{{ pp.product?.sku || '' }}</div>
+          </div>
+        </td>
+
+        <td>
+          <span class="badge badge-pos" *ngIf="pp.point_of_sale_id">
+            POS: {{ pp.pointOfSale?.name || pp.point_of_sale?.name }}
+          </span>
+          <span class="badge badge-depot" *ngIf="pp.depot_id">
+            DEPOT: {{ pp.depot?.name }}
+          </span>
+          <span class="empty" *ngIf="!pp.point_of_sale_id && !pp.depot_id">—</span>
+        </td>
+
+        <td class="mono">{{ pp.currency?.code || '—' }}</td>
+        <td>{{ pp.unit?.name || '—' }}</td>
+        <td class="mono">{{ pp.price }}</td>
+
+        <td>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="pp.is_active" (change)="onToggleActive(pp)">
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td>
+          <button class="btn-icon" (click)="openEditModal(pp)"><i class="fas fa-edit"></i></button>
+          <button class="btn-icon danger" (click)="deletePrice(pp)"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+
+      <tr *ngIf="pagePrices.length === 0">
+        <td colspan="7" class="empty">Aucun prix</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+      <span>Page {{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" *ngIf="modalOpen">
+    <div class="modal-card" #modalCard>
+
+      <div class="modal-header">
+        <div>
+          <h3>{{ editing ? 'Modifier le prix' : 'Nouveau prix' }}</h3>
+          <p>POS OU Dépôt requis</p>
+        </div>
+        <button class="btn-close" (click)="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Produit</label>
+            <select class="form-control form-select" formControlName="product_id">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let p of products" [ngValue]="p.id">
+                {{ p.sku }} — {{ p.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Devise</label>
+            <select class="form-control form-select" formControlName="currency_id">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let c of currencies" [ngValue]="c.id">{{ c.code }} — {{ c.name }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Unité</label>
+            <select class="form-control form-select" formControlName="unit_id">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let u of units" [ngValue]="u.id">{{ u.name }} ({{ u.symbol }})</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Prix</label>
+            <input type="number" class="form-control form-input" formControlName="price" min="0" step="0.01">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Point de vente</label>
+            <select class="form-control form-select"
+                    formControlName="point_of_sale_id"
+                    (change)="onLocationChanged('pos')">
+              <option [ngValue]="null">— aucun —</option>
+              <option *ngFor="let p of posList" [ngValue]="p.id">{{ p.code }} — {{ p.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Dépôt</label>
+            <select class="form-control form-select"
+                    formControlName="depot_id"
+                    (change)="onLocationChanged('depot')">
+              <option [ngValue]="null">— aucun —</option>
+              <option *ngFor="let d of depots" [ngValue]="d.id">{{ d.code }} — {{ d.name }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group inline">
+          <label class="inline">
+            <input type="checkbox" formControlName="is_active"> Actif
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-light" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="loading || form.invalid">
+            <span *ngIf="!loading">Enregistrer</span>
+            <div class="spinner" *ngIf="loading"></div>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</section>

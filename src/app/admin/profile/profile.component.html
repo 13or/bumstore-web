@@ -1,0 +1,100 @@
+<section class="profile-page">
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">
+    Chargement du profil…
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="!loading && error" class="state error">
+    {{ error }}
+  </div>
+
+  <!-- CONTENT -->
+  <div *ngIf="!loading && user" class="profile-card">
+
+    <!-- HEADER -->
+    <div class="profile-header">
+      <div class="avatar">
+        {{ user.name?.charAt(0) || 'U' }}
+      </div>
+
+      <div class="info">
+        <h2>{{ user.name }}</h2>
+        <div class="meta">
+          <span class="role">{{ roleLabel }}</span>
+          <span class="email">{{ user.email || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BASIC INFO -->
+    <div class="section">
+      <h3>Informations personnelles</h3>
+
+      <div class="grid">
+        <div class="field">
+          <label>Nom</label>
+          <div>{{ user.name }}</div>
+        </div>
+
+        <div class="field">
+          <label>Email</label>
+          <div>{{ user.email || '—' }}</div>
+        </div>
+
+        <div class="field">
+          <label>Téléphone</label>
+          <div>{{ user.phone || '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div *ngIf="isAdmin" class="section admin">
+      <h3>Accès administrateur</h3>
+
+      <div class="tags">
+        <span class="tag role"
+              *ngFor="let r of user.roles">
+          {{ r.name }}
+        </span>
+      </div>
+
+      <h4>Permissions</h4>
+      <div class="tags">
+        <span class="tag perm"
+              *ngFor="let p of user.permissions">
+          {{ p.name }}
+        </span>
+      </div>
+    </div>
+
+    <!-- SELLER -->
+    <div *ngIf="isSeller" class="section seller">
+      <h3>Informations vendeur</h3>
+
+      <div *ngIf="user.point_of_sale; else noPos">
+        <div class="grid">
+          <div class="field">
+            <label>Point de vente</label>
+            <div>{{ user.point_of_sale.name }}</div>
+          </div>
+
+          <div class="field">
+            <label>Code</label>
+            <div>{{ user.point_of_sale.code }}</div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noPos>
+        <div class="warn">
+          Aucun point de vente assigné
+        </div>
+      </ng-template>
+    </div>
+
+  </div>
+
+</section>

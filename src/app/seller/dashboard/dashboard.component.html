@@ -1,0 +1,124 @@
+<section class="seller-dashboard">
+
+  <div class="header">
+    <div>
+      <h2>Dashboard vendeur</h2>
+      <p class="subtitle">Vue rapide de tes ventes, encaissements et stock</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="date-box">
+        <label>Du</label>
+        <input type="date" [(ngModel)]="from">
+      </div>
+
+      <div class="date-box">
+        <label>Au</label>
+        <input type="date" [(ngModel)]="to">
+      </div>
+
+      <button class="btn-primary" (click)="refresh()" [disabled]="loading">
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- STATES -->
+  <div *ngIf="loading" class="state loading">Chargement…</div>
+  <div *ngIf="!loading && error" class="state error">{{ error }}</div>
+
+  <!-- KPI -->
+  <div class="kpi-grid" *ngIf="!loading && !error">
+
+    <div class="kpi-card sales">
+      <div class="label">Ventes</div>
+      <div class="value">{{ kpi.salesCount }}</div>
+      <div class="hint">Nombre de tickets</div>
+    </div>
+
+    <div class="kpi-card total">
+      <div class="label">Total ventes</div>
+      <div class="value">{{ kpi.total | number:'1.0-0' }}</div>
+      <div class="hint">Sur la période</div>
+    </div>
+
+    <div class="kpi-card paid">
+      <div class="label">Encaissé</div>
+      <div class="value">{{ kpi.paid | number:'1.0-0' }}</div>
+      <div class="hint">Paiements reçus</div>
+    </div>
+
+    <div class="kpi-card unpaid">
+      <div class="label">Reste dû</div>
+      <div class="value">{{ kpi.unpaid | number:'1.0-0' }}</div>
+      <div class="hint">Total - encaissé</div>
+    </div>
+
+    <div class="kpi-card avg">
+      <div class="label">Ticket moyen</div>
+      <div class="value">{{ kpi.avgTicket | number:'1.0-0' }}</div>
+      <div class="hint">Moyenne par vente</div>
+    </div>
+
+    <div class="kpi-card alert">
+      <div class="label">Alertes stock</div>
+      <div class="value">{{ kpi.stockAlerts }}</div>
+      <div class="hint">Sous min (si min_qty)</div>
+    </div>
+
+  </div>
+
+  <!-- PANELS -->
+  <div class="grid-2" *ngIf="!loading && !error">
+
+    <!-- TOP PRODUITS -->
+    <div class="panel">
+      <div class="panel-title">
+        <h3>Top produits</h3>
+        <span class="pill">Top 6</span>
+      </div>
+
+      <div *ngIf="!topProducts.length" class="empty">
+        Aucun produit trouvé sur cette période
+      </div>
+
+      <div class="top-list" *ngIf="topProducts.length">
+        <div class="top-item" *ngFor="let p of topProducts">
+          <div class="name">{{ p.name }}</div>
+          <div class="meta">
+            <span class="qty">{{ p.qty | number:'1.0-0' }} u</span>
+            <span class="amount">{{ p.amount | number:'1.0-0' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOCK RAPIDE -->
+    <div class="panel">
+      <div class="panel-title">
+        <h3>Stock (aperçu)</h3>
+        <span class="pill">{{ stockRows.length }} lignes</span>
+      </div>
+
+      <div *ngIf="!stockRows.length" class="empty">
+        Aucun stock disponible
+      </div>
+
+      <div class="stock-mini" *ngIf="stockRows.length">
+        <div class="stock-row" *ngFor="let r of stockRows | slice:0:7">
+          <div class="s-name">{{ r.product?.name }}</div>
+          <div class="s-qty">
+            <strong>{{ r.qty }}</strong> <span>{{ r.unit?.name }}</span>
+          </div>
+        </div>
+
+        <div class="more" *ngIf="stockRows.length > 7">
+          … +{{ stockRows.length - 7 }} autres produits
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
