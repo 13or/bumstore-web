@@ -55,7 +55,7 @@
     </thead>
 
     <tbody>
-    <tr *ngFor="let r of filteredRows">
+    <tr *ngFor="let r of pagedRows">
       <td>{{ r.product?.name }}</td>
       <td>{{ r.unit?.name }}</td>
       <td class="qty">{{ r.qty }}</td>
@@ -66,6 +66,12 @@
     </tbody>
 
   </table>
+
+  <div class="pagination" *ngIf="!loading && filteredRows.length && totalPages > 1">
+    <button type="button" (click)="prevPage()" [disabled]="currentPage === 1">Précédent</button>
+    <span>Page {{ currentPage }} / {{ totalPages }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">Suivant</button>
+  </div>
 
   <div *ngIf="!loading && !filteredRows.length" class="state empty">
     Aucun stock correspondant

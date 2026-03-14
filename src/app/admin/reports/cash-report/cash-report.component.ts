@@ -25,6 +25,9 @@ export class CashReportComponent implements OnInit {
   rows: any[] = [];
   summary: any[] = [];
 
+  currentPage = 1;
+  pageSize = 10;
+
   filters = {
     from: '',
     to: '',
@@ -72,6 +75,7 @@ export class CashReportComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.error = undefined;
+    this.currentPage = 1;
     this.cdr.markForCheck();
 
     this.reports.cash(this.filters).subscribe({
@@ -87,5 +91,28 @@ export class CashReportComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.rows.length / this.pageSize));
+  }
+
+  get pagedRows(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.rows.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.cdr.markForCheck();
+  }
+
+  nextPage(): void {
+    this.goToPage(this.currentPage + 1);
+  }
+
+  prevPage(): void {
+    this.goToPage(this.currentPage - 1);
   }
 }

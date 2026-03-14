@@ -13,9 +13,21 @@
       <input class="search-input" placeholder="Rechercher (réf, motif, statut)…" (input)="onSearchChange($event)">
     </div>
 
-    <button class="btn-primary" (click)="openCreateModal()">
-      <i class="fas fa-plus"></i> Nouveau mouvement
-    </button>
+    <div class="toolbar-actions">
+      <button
+        type="button"
+        class="btn-light"
+        (click)="downloadInitialStockFile()"
+        [disabled]="downloadingInitialStock"
+      >
+        <i class="fas fa-download"></i>
+        {{ downloadingInitialStock ? 'Téléchargement...' : 'Stock initial' }}
+      </button>
+
+      <button class="btn-primary" (click)="openCreateModal()">
+        <i class="fas fa-plus"></i> Nouveau mouvement
+      </button>
+    </div>
   </div>
 
   <div class="state" *ngIf="loading">
@@ -204,6 +216,7 @@
                   <label>Produit</label>
                   <select class="form-control form-select"
                           [(ngModel)]="l.product_id"
+                          (ngModelChange)="onLineProductChange(i)"
                           [ngModelOptions]="{standalone:true}">
                     <option [ngValue]="null">— choisir —</option>
                     <option *ngFor="let p of products" [ngValue]="p.id">
@@ -219,7 +232,7 @@
                           [(ngModel)]="l.unit_id"
                           [ngModelOptions]="{standalone:true}">
                     <option [ngValue]="null">— choisir —</option>
-                    <option *ngFor="let u of units" [ngValue]="u.id">
+                    <option *ngFor="let u of compatibleUnitsForLine(i)" [ngValue]="u.id">
                       {{ u.name }} ({{ u.symbol }})
                     </option>
                   </select>

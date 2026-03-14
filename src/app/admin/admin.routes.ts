@@ -16,6 +16,13 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
+
+      {
+        path: 'operations-center',
+        data: { permissions: ['REPORT_VIEW', 'STOCK_VIEW', 'PURCHASE_VIEW', 'SALE_VIEW'] },
+        loadComponent: () =>
+          import('./operations-center/operations-center.component').then(m => m.OperationsCenterComponent)
+      },
       {
         path: 'currencies',
         loadComponent: () =>
@@ -28,6 +35,7 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'uoms',
+        data: { permissions: ['UOM_VIEW'] },
         loadComponent: () =>
           import('./uom/uom.component').then(m => m.UomComponent)
       },

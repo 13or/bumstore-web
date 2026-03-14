@@ -18,11 +18,11 @@ import { PurchaseService } from './purchase.service';
 import { SupplierService } from '../suppliers/supplier.service';
 import { CurrencyService } from '../currencies/currency.service';
 import { ProductService } from '../products/product.service';
-import { UnitService } from '../uom/uom.service';
+import { UnitService, Uom } from '../uom/uom.service';
 
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmService } from '../../core/services/confirm.service';
-import {DepotService} from '../depot/depot.service';
+import { DepotService } from '../depot/depot.service';
 
 @Component({
   selector: 'app-purchases',
@@ -33,7 +33,6 @@ import {DepotService} from '../depot/depot.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PurchaseComponent implements OnInit {
-
   form!: FormGroup;
 
   purchases: any[] = [];
@@ -43,7 +42,7 @@ export class PurchaseComponent implements OnInit {
   depots: any[] = [];
   currencies: any[] = [];
   products: any[] = [];
-  units: any[] = [];
+  units: Uom[] = [];
 
   loading = false;
   modalOpen = false;
@@ -79,8 +78,6 @@ export class PurchaseComponent implements OnInit {
     this.loadAll();
   }
 
-  /* ================= LOAD DATA ================= */
-
   loadAll() {
     this.loading = true;
 
@@ -90,30 +87,30 @@ export class PurchaseComponent implements OnInit {
       this.currencyService.list().toPromise(),
       this.productService.list().toPromise(),
       this.unitService.list().toPromise(),
-      this.purchaseService.list().toPromise(),
+      this.purchaseService.list().toPromise()
     ]).then(([suppliers, depots, currencies, products, units, purchases]: any[]) => {
       this.suppliers = suppliers || [];
       this.depots = depots || [];
       this.currencies = currencies || [];
-      this.products = products || [];
-      this.units = units || [];
-      this.purchases = purchases?.data || [];
+      this.products = Array.isArray(products) ? products : products?.data || [];
+      this.units = Array.isArray(units) ? units : units?.data || [];
+      this.purchases = purchases || [];
       this.applyFilters();
       this.loading = false;
       this.cdr.markForCheck();
     });
   }
 
-  /* ================= FILTER ================= */
   applyFilters() {
     let filtered = [...this.purchases];
 
     if (this.searchTerm.trim()) {
       const t = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(p =>
-        p.supplier?.name?.toLowerCase().includes(t) ||
-        p.reference?.toLowerCase().includes(t) ||
-        String(p.id).includes(t)
+      filtered = filtered.filter(
+        (p) =>
+          p.supplier?.name?.toLowerCase().includes(t) ||
+          p.reference?.toLowerCase().includes(t) ||
+          String(p.id).includes(t)
       );
     }
 
@@ -126,20 +123,20 @@ export class PurchaseComponent implements OnInit {
     this.pagePurchases = filtered.slice(start, start + this.pageSize);
   }
 
-
-  /* ================= FORM ================= */
-
   get items(): FormArray {
     return this.form.get('items') as FormArray;
   }
 
   addItem() {
-    this.items.push(this.fb.group({
-      product_id: [null, Validators.required],
-      unit_id: [null, Validators.required],
-      qty: [1, [Validators.required, Validators.min(0.001)]],
-      unit_cost: [0, [Validators.required, Validators.min(0)]],
-    }));
+    this.items.push(
+      this.fb.group({
+        product_id: [null, Validators.required],
+        unit_id: [null, Validators.required],
+        qty: [1, [Validators.required, Validators.min(0.001)]],
+        unit_cost: [0, [Validators.required, Validators.min(0)]]
+      })
+    );
+    this.cdr.markForCheck();
   }
 
   removeItem(i: number) {
@@ -152,13 +149,48 @@ export class PurchaseComponent implements OnInit {
   }
 
   total(): number {
-    return this.items.controls.reduce(
-      (sum, c) => sum + (c.value.qty * c.value.unit_cost || 0),
-      0
-    );
+    return this.items.controls.reduce((sum, c) => sum + (c.value.qty * c.value.unit_cost || 0), 0);
   }
 
-  /* ================= MODAL ================= */
+  private categoryIdFromUnit(unitId?: number): number | null {
+    if (!unitId) return null;
+    const unit = this.units.find((u) => u.id === Number(unitId));
+    return unit?.category_id || unit?.category?.id || null;
+  }
+
+  compatibleUnitsForLine(i: number): Uom[] {
+    const productId = Number(this.items.at(i).get('product_id')?.value);
+    if (!productId) return this.units;
+
+    const product = this.products.find((p) => p.id === productId);
+    const purchaseUnitId = product?.purchase_uom_id || product?.purchase_uom?.id || product?.purchase_unit_id || product?.purchase_unit?.id;
+    const saleUnitId = product?.sale_uom_id || product?.sale_uom?.id || product?.sale_unit_id || product?.sale_unit?.id;
+    const stockUnitId = product?.stock_uom_id || product?.stock_uom?.id || product?.stock_unit_id || product?.stock_unit?.id;
+
+    const categoryId =
+      this.categoryIdFromUnit(purchaseUnitId) ||
+      this.categoryIdFromUnit(saleUnitId) ||
+      this.categoryIdFromUnit(stockUnitId);
+
+    if (!categoryId) return this.units;
+
+    return this.units.filter((u) => (u.category_id || u.category?.id) === categoryId);
+  }
+
+  onProductLineChange(i: number): void {
+    const unitCtrl = this.items.at(i).get('unit_id');
+    const current = Number(unitCtrl?.value);
+    if (!current) {
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const isValid = this.compatibleUnitsForLine(i).some((u) => u.id === current);
+    if (!isValid) {
+      unitCtrl?.setValue(null);
+    }
+    this.cdr.markForCheck();
+  }
 
   openCreateModal() {
     this.form.reset();
@@ -173,8 +205,6 @@ export class PurchaseComponent implements OnInit {
     this.items.clear();
   }
 
-  /* ================= CRUD ================= */
-
   submit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -187,7 +217,7 @@ export class PurchaseComponent implements OnInit {
         this.closeModal();
         this.loadAll();
       },
-      error: err => {
+      error: (err) => {
         this.toast.showError(err?.error?.message || 'Erreur création achat');
       }
     });
@@ -205,9 +235,6 @@ export class PurchaseComponent implements OnInit {
     });
   }
 
-
-  /* ================= SEARCH ================= */
-
   onSearchChange(event: Event) {
     this.searchTerm = (event.target as HTMLInputElement).value;
     this.currentPage = 1;
@@ -215,14 +242,10 @@ export class PurchaseComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  /* ================= PAGINATION ================= */
-
   goToPage(page: number) {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
     this.applyFilters();
     this.cdr.markForCheck();
   }
-
-
 }

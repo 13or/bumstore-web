@@ -80,7 +80,6 @@ export class AdminLayoutComponent implements OnInit {
     this.layout.getCompany().subscribe(res => {
       this.company = res;
       this.companyName = res?.name || 'Entreprise';
-      console.log(this.company)
 
       if (res?.logo_url) {
         this.companyLogo = res?.logo_url;

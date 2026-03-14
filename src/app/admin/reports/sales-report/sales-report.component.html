@@ -73,7 +73,7 @@
     </thead>
 
     <tbody>
-    <tr *ngFor="let r of rows">
+    <tr *ngFor="let r of pagedRows">
       <td>{{ r.sold_at | date:'dd/MM/yyyy HH:mm' }}</td>
       <td>{{ r.client_name }}</td>
       <td>{{ r.point_of_sale?.name }}</td>
@@ -83,5 +83,11 @@
     </tr>
     </tbody>
   </table>
+
+  <div class="pagination" *ngIf="rows.length && totalPages > 1">
+    <button type="button" (click)="prevPage()" [disabled]="currentPage === 1">Précédent</button>
+    <span>Page {{ currentPage }} / {{ totalPages }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">Suivant</button>
+  </div>
 
 </section>

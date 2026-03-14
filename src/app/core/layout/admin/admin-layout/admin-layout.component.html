@@ -25,23 +25,15 @@
         <i class="fas fa-home"></i>
         <span *ngIf="sidebarOpen">Dashboard</span>
       </a>
-
-      <!-- EMPLACEMENT -->
-      <div class="menu-item has-submenu" [class.open]="openMenu === 'caisse'">
-        <div class="menu-link" (click)="toggleMenu('caisse')">
-          <i class="fas fa-boxes-packing"></i>
-          <span *ngIf="sidebarOpen">Caisse</span>
-          <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
-        </div>
-        <div class="submenu">
-          <a routerLink="/admin/cash-register" routerLinkActive="active">Caisse</a>
-        </div>
-      </div>
+      <a routerLink="/admin/operations-center" routerLinkActive="active">
+        <i class="fas fa-chart-line"></i>
+        <span *ngIf="sidebarOpen">Pilotage commercial</span>
+      </a>
 
       <!-- PARTENAIRES -->
       <div class="menu-item has-submenu" [class.open]="openMenu === 'partners'">
         <div class="menu-link" (click)="toggleMenu('partners')">
-          <i class="fas fa-people-arrows"></i>
+          <i class="fas fa-handshake"></i>
           <span *ngIf="sidebarOpen">Partenaires</span>
           <i class="fas fa-chevron-down arrow" *ngIf="sidebarOpen"></i>
         </div>

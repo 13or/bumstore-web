@@ -47,6 +47,7 @@ export class StockMovementsComponent implements OnInit, AfterViewInit {
   editing: any = null;
 
   loading = false;
+  downloadingInitialStock = false;
   error?: string;
 
   private viewReady = false;
@@ -147,6 +148,25 @@ export class StockMovementsComponent implements OnInit, AfterViewInit {
 
     const start = (this.currentPage - 1) * this.pageSize;
     this.pageMovements = filtered.slice(start, start + this.pageSize);
+  }
+
+
+  downloadInitialStockFile(): void {
+    this.downloadingInitialStock = true;
+    this.cdr.markForCheck();
+
+    this.movementService.downloadInitialStockTemplate().subscribe({
+      next: () => {
+        this.downloadingInitialStock = false;
+        this.toast.showSuccess('Template stock initial téléchargé.');
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.downloadingInitialStock = false;
+        this.toast.showError(err?.error?.message || 'Impossible de télécharger le fichier de stock initial.');
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   onSearchChange(event: Event) {
@@ -257,6 +277,42 @@ export class StockMovementsComponent implements OnInit, AfterViewInit {
   onToChanged(kind: 'depot'|'pos') {
     if (kind === 'depot' && this.form.value.to_depot_id) this.form.patchValue({ to_point_of_sale_id: null });
     if (kind === 'pos' && this.form.value.to_point_of_sale_id) this.form.patchValue({ to_depot_id: null });
+  }
+
+
+  private categoryIdFromUnit(unitId?: number): number | null {
+    if (!unitId) return null;
+    const unit = this.units.find((u) => u.id === Number(unitId));
+    return unit?.category_id || unit?.category?.id || null;
+  }
+
+  compatibleUnitsForLine(i: number): any[] {
+    const line = this.lines[i] || {};
+    const productId = Number(line.product_id);
+    if (!productId) return this.units;
+
+    const product = this.products.find((p) => p.id === productId);
+    const categoryId =
+      this.categoryIdFromUnit(product?.purchase_uom_id || product?.purchase_uom?.id || product?.purchase_unit_id || product?.purchase_unit?.id) ||
+      this.categoryIdFromUnit(product?.sale_uom_id || product?.sale_uom?.id || product?.sale_unit_id || product?.sale_unit?.id) ||
+      this.categoryIdFromUnit(product?.stock_uom_id || product?.stock_uom?.id || product?.stock_unit_id || product?.stock_unit?.id);
+
+    if (!categoryId) return this.units;
+
+    return this.units.filter((u) => (u.category_id || u.category?.id) === categoryId);
+  }
+
+  onLineProductChange(i: number): void {
+    const line = { ...(this.lines[i] || {}) };
+    if (!line.unit_id) return;
+
+    const valid = this.compatibleUnitsForLine(i).some((u) => u.id === Number(line.unit_id));
+    if (!valid) {
+      line.unit_id = null;
+      const next = [...this.lines];
+      next[i] = line;
+      this.form.patchValue({ lines: next });
+    }
   }
 
   private validateLocations(): string | null {

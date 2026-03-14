@@ -1,86 +1,72 @@
-<section class="pos-stock-page">
+<section class="page-admin">
 
-  <!-- HEADER -->
   <div class="page-header">
-    <div>
-      <h2>Stock POS</h2>
-      <span class="subtitle">
-        {{ filteredStock().length }} / {{ stock.length }} produit(s)
-      </span>
-    </div>
-
-    <!-- 🔎 FILTRES -->
-    <div class="filters">
-      <input
-        type="text"
-        placeholder="🔍 Rechercher produit ou SKU"
-        [(ngModel)]="search"
-      >
-
-      <select [(ngModel)]="stockLevel">
-        <option value="ALL">Tous les stocks</option>
-        <option value="OK">Stock OK</option>
-        <option value="LOW">Stock faible</option>
-      </select>
-    </div>
+    <h2>Stock POS</h2>
   </div>
 
-  <!-- LOADING -->
+  <div class="filters">
+    <input
+      type="text"
+      class="search-input"
+      [(ngModel)]="search"
+      placeholder="Rechercher produit ou SKU..."
+    >
+
+    <select [(ngModel)]="stockLevel" class="form-select">
+      <option value="ALL">Tous niveaux</option>
+      <option value="LOW">Stock faible</option>
+      <option value="OK">Stock OK</option>
+    </select>
+  </div>
+
   <div *ngIf="loading" class="state loading">
-    <div class="spinner"></div>
-    <span>Chargement du stock…</span>
+    Chargement...
   </div>
 
-  <!-- ERROR -->
-  <div *ngIf="!loading && error" class="state error">
+  <div *ngIf="error" class="state error">
     {{ error }}
   </div>
 
-  <!-- TABLE -->
-  <div *ngIf="!loading && !error && filteredStock().length" class="table-wrapper">
-    <table>
-
+  <div class="stock-card" *ngIf="!loading && !error">
+    <table class="stock-table">
       <thead>
       <tr>
         <th>Produit</th>
         <th>SKU</th>
-        <th>Unité</th>
-        <th>Quantité</th>
         <th>POS</th>
+        <th>Quantité</th>
+        <th>Min</th>
+        <th>Statut</th>
       </tr>
       </thead>
 
       <tbody>
+      <tr *ngIf="filteredStock().length === 0">
+        <td colspan="6" class="empty-row">Aucune donnée</td>
+      </tr>
+
       <tr *ngFor="let s of filteredStock()">
 
         <td class="product-cell">
-          <img [src]="s.product?.image_url || '/assets/images/product.png'">
+          <img [src]="resolveProductImage(s.product?.image_url)" (error)="onProductImageError($event)">
           <span>{{ s.product?.name }}</span>
         </td>
 
         <td class="sku">{{ s.product?.sku }}</td>
 
-        <td>{{ s.unit?.name }}</td>
+        <td>{{ s.point_of_sale?.name || '-' }}</td>
+
+        <td>{{ s.qty }}</td>
+        <td>{{ s.min_qty }}</td>
 
         <td>
-            <span class="qty-badge" [ngClass]="qtyClass(s)">
-              {{ s.qty }}
-            </span>
-        </td>
-
-        <td class="pos">
-          {{ s.point_of_sale?.name }}
+          <span class="badge" [ngClass]="qtyClass(s)">
+            {{ qtyClass(s) === 'danger' ? 'Rupture' : (qtyClass(s) === 'warning' ? 'Faible' : 'OK') }}
+          </span>
         </td>
 
       </tr>
       </tbody>
-
     </table>
   </div>
-
-  <!-- EMPTY -->
-  <div *ngIf="!loading && !error && !filteredStock().length" class="state empty">
-    Aucun produit correspondant aux filtres
-  </div>
-
 </section>

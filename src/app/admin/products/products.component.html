@@ -1,38 +1,29 @@
 <section class="page-admin">
-
   <div class="page-header">
     <div>
       <h2>Produits</h2>
-      <p>Catalogue produits (catégorie, SKU, image, statut)</p>
+      <p>Catalogue produits (catégorie, SKU, image, unités achat/vente/stock)</p>
     </div>
   </div>
 
   <div class="toolbar">
     <div class="search-wrapper">
       <i class="fas fa-search search-icon"></i>
-      <input class="search-input"
-             placeholder="Rechercher (SKU, nom, catégorie)…"
-             (input)="onSearchChange($event)">
+      <input class="search-input" placeholder="Rechercher (SKU, nom, catégorie)…" (input)="onSearchChange($event)" />
     </div>
 
     <div class="toolbar-actions">
+      <button class="btn-light" type="button" (click)="downloadImportTemplate()" [disabled]="importTemplateLoading">
+        <i class="fas fa-download"></i>
+        {{ importTemplateLoading ? 'Téléchargement...' : 'Template import' }}
+      </button>
 
       <label class="btn-light">
         <i class="fas fa-file-excel"></i> Import Excel
-        <input
-          type="file"
-          accept=".xlsx,.xls,.csv"
-          hidden
-          (change)="onImportSelected($event)">
+        <input type="file" accept=".xlsx,.xls,.csv" hidden (change)="onImportSelected($event)" />
       </label>
 
-      <button
-        class="btn-primary"
-        [disabled]="!importFile"
-        (click)="importProducts()">
-        Importer
-      </button>
-
+      <button class="btn-primary" [disabled]="!importFile" (click)="importProducts()">Importer</button>
     </div>
 
     <button class="btn-primary" (click)="openCreateModal()">
@@ -41,7 +32,8 @@
   </div>
 
   <div class="state" *ngIf="loading">
-    <div class="spinner"></div> Chargement…
+    <div class="spinner"></div>
+    Chargement…
   </div>
 
   <div class="state error" *ngIf="!loading && error">
@@ -56,7 +48,12 @@
         <th>Image</th>
         <th>SKU</th>
         <th>Nom</th>
+        <th>Barcode</th>
+        <th>QR Code</th>
         <th>Catégorie</th>
+        <th>U. Achat</th>
+        <th>U. Vente</th>
+        <th>U. Stock</th>
         <th>Actif</th>
         <th width="120">Actions</th>
       </tr>
@@ -65,17 +62,22 @@
       <tbody>
       <tr *ngFor="let p of pageProducts">
         <td>
-          <img *ngIf="p.image_path" [src]="p.image_url" class="thumb-img" alt="">
+          <img *ngIf="p.image_path" [src]="p.image_url" class="thumb-img" alt="" />
           <span *ngIf="!p.image_path" class="empty">—</span>
         </td>
 
         <td class="mono">{{ p.sku }}</td>
         <td>{{ p.name }}</td>
+        <td class="mono">{{ p.barcode || '—' }}</td>
+        <td class="mono">{{ p.qr_code || '—' }}</td>
         <td>{{ p.category?.name || '—' }}</td>
+        <td>{{ p.purchase_uom?.symbol || p.purchase_uom?.name || p.purchase_unit?.symbol || p.purchase_unit?.name || '—' }}</td>
+        <td>{{ p.sale_uom?.symbol || p.sale_uom?.name || p.sale_unit?.symbol || p.sale_unit?.name || '—' }}</td>
+        <td>{{ p.stock_uom?.symbol || p.stock_uom?.name || p.stock_unit?.symbol || p.stock_unit?.name || '—' }}</td>
 
         <td>
           <label class="switch">
-            <input type="checkbox" [(ngModel)]="p.is_active" (change)="onToggleActive(p)">
+            <input type="checkbox" [(ngModel)]="p.is_active" (change)="onToggleActive(p)" />
             <span class="slider"></span>
           </label>
         </td>
@@ -91,7 +93,7 @@
       </tr>
 
       <tr *ngIf="pageProducts.length === 0">
-        <td colspan="6" class="empty">Aucun produit</td>
+        <td colspan="11" class="empty">Aucun produit</td>
       </tr>
       </tbody>
     </table>
@@ -103,14 +105,12 @@
     </div>
   </div>
 
-  <!-- MODAL -->
   <div class="modal-backdrop" *ngIf="modalOpen">
     <div class="modal-card modal-premium" #modalCard>
-
       <div class="modal-header">
         <div>
           <h3>{{ editing ? 'Modifier le produit' : 'Nouveau produit' }}</h3>
-          <p>Créer / modifier un produit du catalogue</p>
+          <p>Créer / modifier un produit du catalogue avec ses unités métier</p>
         </div>
         <button class="btn-close" (click)="closeModal()">
           <i class="fas fa-times"></i>
@@ -118,7 +118,6 @@
       </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
-
         <div class="grid-2">
           <div class="form-group">
             <label>Catégorie</label>
@@ -130,13 +129,24 @@
 
           <div class="form-group">
             <label>SKU</label>
-            <input class="form-control form-input" formControlName="sku" readonly>
+            <div class="sku-field">
+              <input class="form-control form-input" formControlName="sku" readonly />
+              <button
+                type="button"
+                class="btn-light"
+                (click)="requestSkuGeneration()"
+                [disabled]="skuLoading"
+              >
+                <i class="fas fa-barcode"></i>
+                {{ skuLoading ? '...' : 'Générer' }}
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="form-group">
           <label>Nom</label>
-          <input class="form-control form-input" formControlName="name">
+          <input class="form-control form-input" formControlName="name" />
         </div>
 
         <div class="form-group">
@@ -146,10 +156,58 @@
 
         <div class="grid-2">
           <div class="form-group">
+            <label>Barcode</label>
+            <input class="form-control form-input" formControlName="barcode" placeholder="Ex: 6201234567890" />
+          </div>
+
+          <div class="form-group">
+            <label>QR Code</label>
+            <input class="form-control form-input" formControlName="qr_code" placeholder="Ex: QR-PROD-0001" />
+          </div>
+        </div>
+
+        <div class="grid-3 row">
+          <div class="form-group col">
+            <label>Unité d'achat</label>
+            <select class="form-control form-select" formControlName="purchase_uom_id" (change)="onUnitFieldChange('purchase_uom_id')">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let u of compatibleUnitsForForm()" [ngValue]="u.id">
+                {{ u.name }} ({{ u.symbol }})
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group col">
+            <label>Unité de vente</label>
+            <select class="form-control form-select" formControlName="sale_uom_id" (change)="onUnitFieldChange('sale_uom_id')">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let u of compatibleUnitsForForm()" [ngValue]="u.id">
+                {{ u.name }} ({{ u.symbol }})
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group col">
+            <label>Unité de stock</label>
+            <select class="form-control form-select" formControlName="stock_uom_id" (change)="onUnitFieldChange('stock_uom_id')">
+              <option [ngValue]="null">— choisir —</option>
+              <option *ngFor="let u of compatibleUnitsForForm()" [ngValue]="u.id">
+                {{ u.name }} ({{ u.symbol }})
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <small class="hint">
+          Astuce : les unités sont automatiquement filtrées pour rester dans une catégorie de conversion compatible.
+        </small>
+
+        <div class="grid-2">
+          <div class="form-group">
             <label>Image</label>
             <div class="image-upload-box">
               <div class="preview" *ngIf="previewImage">
-                <img [src]="previewImage">
+                <img [src]="previewImage" />
                 <button type="button" class="remove-btn" (click)="removeImage()">
                   <i class="fas fa-times"></i>
                 </button>
@@ -158,7 +216,7 @@
               <label class="upload-zone" *ngIf="!previewImage">
                 <i class="fas fa-cloud-upload-alt"></i>
                 <p>Cliquez pour choisir une image</p>
-                <input type="file" accept="image/*" (change)="onImageSelected($event)">
+                <input type="file" accept="image/*" (change)="onImageSelected($event)" />
               </label>
             </div>
           </div>
@@ -166,7 +224,7 @@
           <div class="form-group">
             <label>Actif</label>
             <label class="switch">
-              <input type="checkbox" formControlName="is_active">
+              <input type="checkbox" formControlName="is_active" />
               <span class="slider"></span>
             </label>
           </div>
@@ -179,9 +237,7 @@
             <div class="spinner" *ngIf="loading"></div>
           </button>
         </div>
-
       </form>
     </div>
   </div>
-
 </section>

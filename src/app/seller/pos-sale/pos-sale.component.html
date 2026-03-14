@@ -1,123 +1,241 @@
-<section class="page-admin">
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <input class="search-input"
-           placeholder="Rechercher produit..."
-           [(ngModel)]="search">
-
-    <div class="toolbar-actions">
-      <select
-        class="select"
-        [ngModel]="selectedCurrencyId"
-        (ngModelChange)="setCurrencyId($event)"
-        [ngModelOptions]="{ standalone: true }"
-      >
-        <!-- ✅ IMPORTANT: placeholder null pour empêcher auto-select du premier item -->
-        <option [ngValue]="null" hidden>Devise...</option>
-
-        <option *ngFor="let c of currencyOptions" [ngValue]="c.id">
-          {{ c.code }}
-        </option>
-      </select>
-    </div>
-  </div>
-
-  <!-- LOADING -->
-  <div *ngIf="loading" class="skeleton-grid">
-    <div class="catalog-panel">
-      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
-    </div>
-    <div class="cart-panel">
-      <div class="skeleton-cart-line" *ngFor="let i of [1,2,3]"></div>
-    </div>
-  </div>
-
-  <!-- ERROR -->
-  <div *ngIf="!loading && error" class="state error">
-    {{ error }}
-  </div>
-
-  <!-- MAIN -->
-  <div class="grid" *ngIf="!loading && !error">
-
-    <!-- PRODUITS -->
-    <div class="catalog-panel">
-
-      <div *ngIf="!filteredProducts().length" class="empty-state">
-        Aucun produit disponible
+<section class="page-admin pos-sale-page">
+  <div class="pos-layout" *ngIf="!loading; else loadingState">
+    <div class="catalog-card">
+      <div class="catalog-header">
+        <h2>Liste des produits</h2>
+        <div class="view-switch">
+          <button type="button" [class.active]="displayMode === 'list'" (click)="setDisplayMode('list')">☰</button>
+          <button type="button" [class.active]="displayMode === 'grid'" (click)="setDisplayMode('grid')">▦</button>
+        </div>
       </div>
 
-      <div class="product-card" *ngFor="let p of filteredProducts()">
+      <div class="filters-row">
+        <input
+          class="control search"
+          placeholder="Rechercher produit (nom, SKU, barcode, QR)..."
+          [(ngModel)]="search"
+          [ngModelOptions]="{ standalone: true }"
+        />
 
-        <div class="product-info">
-          <img [src]="p.image_url || '/assets/images/product.png'">
-          <div>
-            <div class="product-name">{{ p.name }}</div>
-            <div class="product-meta">{{ p.sku }}</div>
-          </div>
-        </div>
+        <select
+          class="control"
+          [ngModel]="selectedCategoryId"
+          (ngModelChange)="selectedCategoryId = $event"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option [ngValue]="null">Toutes catégories</option>
+          <option *ngFor="let c of categoryOptions" [ngValue]="c.id">{{ c.name }}</option>
+        </select>
 
-        <button class="price-chip"
-                *ngFor="let pr of productPrices(p.id)"
-                (click)="addToCart(p, pr)">
-          + {{ pr.price }} {{ selectedCurrencyCode }}
-          <span class="unit">/ {{ pr.unit?.name }}</span>
+        <select
+          class="control"
+          [ngModel]="selectedCurrencyId"
+          (ngModelChange)="setCurrencyId($event)"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option [ngValue]="null">Devise...</option>
+          <option *ngFor="let c of currencyOptions" [ngValue]="c.id">{{ c.code }}</option>
+        </select>
+
+        <button type="button" class="btn-light" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+
+      <div class="scan-row">
+        <input
+          class="control"
+          placeholder="Scanner / saisir SKU ou code-barres..."
+          [(ngModel)]="scanCode"
+          [ngModelOptions]="{ standalone: true }"
+          (keyup.enter)="scanAndAddToCart()"
+        />
+        <button type="button" class="btn-light" (click)="scanAndAddToCart()">
+          <i class="fas fa-barcode"></i>
+          Scanner + Ajouter
         </button>
-
       </div>
 
+      <div *ngIf="error" class="state error">{{ error }}</div>
+
+      <ng-container *ngIf="!error">
+        <ng-container *ngIf="filteredProducts() as products">
+          <div class="table-wrap" *ngIf="displayMode === 'list'; else gridMode">
+            <table class="products-table" *ngIf="products.length; else emptyProducts">
+              <thead>
+              <tr>
+                <th class="col-product">Produit</th>
+                <th class="col-id">ID</th>
+                <th class="col-category">Catégorie</th>
+                <th class="col-price">Prix</th>
+                <th class="col-stock">Stock</th>
+                <th class="col-qty">Qté</th>
+                <th class="col-action">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let p of products">
+                <td class="col-product">
+                  <div class="product-cell">
+                    <img [src]="p.image_url || '/assets/images/product.png'" [alt]="p.name" />
+                    <div class="text-wrap">
+                      <div class="name" [title]="p.name">{{ p.name }}</div>
+                      <div class="sku" [title]="p.sku">{{ p.sku }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="col-id">#{{ p.id }}</td>
+                <td class="col-category" [title]="p.category?.name || '-'">{{ p.category?.name || '-' }}</td>
+                <td class="col-price">
+                  <ng-container *ngIf="getProductUnitPrice(p.id) as pr; else noPrice">
+                    {{ pr.price }} {{ selectedCurrencyCode }}
+                  </ng-container>
+                  <ng-template #noPrice>-</ng-template>
+                </td>
+                <td class="col-stock">
+                    <span class="stock-badge" [class.low]="getProductStock(p) <= 30">
+                      {{ getProductStock(p) }}
+                    </span>
+                </td>
+                <td class="col-qty">
+                  <input
+                    class="qty-input"
+                    type="number"
+                    min="1"
+                    [ngModel]="rowQtyByProductId[p.id] || 1"
+                    (ngModelChange)="updateRowQty(p.id, $event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </td>
+                <td class="col-action">
+                  <button
+                    type="button"
+                    class="btn-add"
+                    (click)="addProductRowToCart(p)"
+                    [disabled]="!selectedCurrencyId || !getProductUnitPrice(p.id)"
+                  >
+                    Ajouter
+                  </button>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ng-template #gridMode>
+            <div class="products-grid" *ngIf="products.length; else emptyProducts">
+              <article class="product-card" *ngFor="let p of products">
+                <div class="top">
+                  <img [src]="p.image_url || '/assets/images/product.png'" [alt]="p.name" />
+                  <div class="text-wrap">
+                    <h4 [title]="p.name">{{ p.name }}</h4>
+                    <p [title]="p.sku">{{ p.sku }}</p>
+                    <small [title]="p.category?.name || '-'">{{ p.category?.name || '-' }}</small>
+                  </div>
+                </div>
+
+                <div class="meta">
+                  <span class="price" *ngIf="getProductUnitPrice(p.id) as pr; else noGridPrice">
+                    {{ pr.price }} {{ selectedCurrencyCode }}
+                  </span>
+                  <ng-template #noGridPrice>
+                    <span class="price">-</span>
+                  </ng-template>
+
+                  <span class="stock-badge" [class.low]="getProductStock(p) <= 30">
+                    {{ getProductStock(p) }}
+                  </span>
+                </div>
+
+                <div class="actions">
+                  <input
+                    class="qty-input"
+                    type="number"
+                    min="1"
+                    [ngModel]="rowQtyByProductId[p.id] || 1"
+                    (ngModelChange)="updateRowQty(p.id, $event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  <button
+                    type="button"
+                    class="btn-add"
+                    (click)="addProductRowToCart(p)"
+                    [disabled]="!selectedCurrencyId || !getProductUnitPrice(p.id)"
+                  >
+                    Ajouter
+                  </button>
+                </div>
+              </article>
+            </div>
+          </ng-template>
+
+          <ng-template #emptyProducts>
+            <div class="state">Aucun produit disponible pour les filtres sélectionnés.</div>
+          </ng-template>
+        </ng-container>
+      </ng-container>
     </div>
 
-    <!-- PANIER -->
-    <div class="cart-panel">
+    <aside class="cart-card">
+      <div class="cart-head">
+        <h3>Panier</h3>
+        <button type="button" class="btn-clear" (click)="clearCart()" [disabled]="!cart.length">Vider</button>
+      </div>
 
-      <form [formGroup]="form">
+      <form [formGroup]="form" class="client-form">
+        <label>
+          Client
+          <input formControlName="client_name" class="control" />
+        </label>
 
-        <div class="form-row">
-          <label>Client</label>
-          <input formControlName="client_name"
-                 class="form-input">
-        </div>
-
-        <div class="form-row">
-          <label>Montant payé</label>
-          <input formControlName="paid_amount"
-                 class="form-input">
-        </div>
-
+        <label>
+          Montant payé
+          <input formControlName="paid_amount" class="control" />
+        </label>
       </form>
 
-      <div *ngFor="let l of cart" class="cart-line">
-        <div>{{ l.product.name }}</div>
+      <div class="cart-list" *ngIf="cart.length; else emptyCart">
+        <div class="cart-line" *ngFor="let l of cart">
+          <div class="line-info">
+            <div class="line-name" [title]="l.product.name">{{ l.product.name }}</div>
+            <div class="line-sub" [title]="l.price.price + ' ' + selectedCurrencyCode + ' / ' + l.price.unit.name">
+              {{ l.price.price }} {{ selectedCurrencyCode }} / {{ l.price.unit.name }}
+            </div>
+          </div>
+          <div class="line-actions">
+            <button type="button" (click)="dec(l)">−</button>
+            <span>{{ l.qty }}</span>
+            <button type="button" (click)="inc(l)">+</button>
+          </div>
+          <div class="line-total">{{ l.line_total }} {{ selectedCurrencyCode }}</div>
+        </div>
+      </div>
 
-        <div class="line-qty">
-          <button type="button" (click)="dec(l)">−</button>
-          <span>{{ l.qty }}</span>
-          <button type="button" (click)="inc(l)">+</button>
+      <ng-template #emptyCart>
+        <div class="state">Le panier est vide.</div>
+      </ng-template>
+
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <strong>{{ total }} {{ selectedCurrencyCode }}</strong>
         </div>
 
-        <div>{{ l.line_total }} {{ selectedCurrencyCode }}</div>
+        <button
+          type="button"
+          class="btn-sale"
+          [disabled]="!canSubmit"
+          (click)="submitSale()"
+        >
+          Enregistrer la vente
+        </button>
       </div>
-
-      <div class="cart-total">
-        Total : {{ total }} {{ selectedCurrencyCode }}
-      </div>
-
-      <button class="btn-sale"
-              type="button"
-              [attr.disabled]="!canSubmit ? '' : null"
-              (click)="submitSale()">
-        Valider la vente
-      </button>
-
-    </div>
-
+    </aside>
   </div>
 
+  <ng-template #loadingState>
+    <div class="loading-panel">Chargement du catalogue POS...</div>
+  </ng-template>
 </section>
 
-<!-- TICKET MODAL -->
 <div class="modal-backdrop" *ngIf="ticketOpen">
   <div class="modal-card" style="max-width: 420px;">
     <div class="modal-header">
@@ -126,10 +244,7 @@
     </div>
 
     <div style="padding: 12px;">
-      <app-pos-ticket
-        [sale]="lastSale"
-        [currencyCode]="selectedCurrencyCode">
-      </app-pos-ticket>
+      <app-pos-ticket [sale]="lastSale" [currencyCode]="selectedCurrencyCode"></app-pos-ticket>
     </div>
   </div>
 </div>

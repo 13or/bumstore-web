@@ -1,10 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, Observable } from 'rxjs';
 import { ApiHttpService } from '../../core/services/api-http.service';
 
 export interface CompanyPayload {
   name: string;
+  legal_name?: string;
+  slogan?: string;
+  description?: string;
+
   address?: string;
+  city?: string;
+  country?: string;
 
   bank_account?: string;
   idnat?: string;
@@ -22,36 +28,45 @@ export interface CompanyPayload {
   youtube_url?: string;
   website_url?: string;
 
+  currency_code?: string;
+  timezone?: string;
+  sku_prefix?: string;
+
   logo?: File;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CompanyService {
-
-  private base = '/admin/company';
+  private readonly base = '/admin/company';
 
   constructor(private api: ApiHttpService) {}
 
-  /** 📄 Infos entreprise */
   get(): Observable<any> {
-    return this.api.get(this.base);
+    return this.api.get<any>(this.base);
   }
 
-  /** 💾 Création / Mise à jour (upsert) */
   save(data: CompanyPayload): Observable<any> {
     const formData = new FormData();
 
     Object.entries(data).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
-        formData.append(key, value as any);
+      if (value === null || value === undefined || value === '') {
+        return;
       }
+
+      if (typeof value === 'boolean') {
+        formData.append(key, value ? '1' : '0');
+        return;
+      }
+
+      formData.append(key, value as any);
     });
 
-    return this.api.postMultipart(`${this.base}`, formData);
+    return this.api.putMultipart(this.base, formData).pipe(
+      catchError(() => this.api.postMultipart(this.base, formData))
+    );
   }
 
-  /** 🗑️ Supprimer le logo */
   deleteLogo(): Observable<any> {
-    return this.api.delete(`${this.base}/logo`);
+    return this.api.delete<any>(`${this.base}/logo`);
   }
 }

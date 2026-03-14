@@ -1,130 +1,188 @@
-<section class="page-admin">
-
-  <div class="page-header">
+<section class="page-admin uom-page">
+  <div class="page-header enhanced">
     <div>
       <h2>Unités de mesure</h2>
-      <p>Gestion des unités de mesure Bumstore</p>
+      <p>Gestion des catégories UoM et des unités compatibles (style Odoo)</p>
     </div>
+    <span class="hint-chip">Référence + conversions visibles</span>
   </div>
 
-  <div class="toolbar">
-    <input
-      class="search-input"
-      placeholder="Rechercher..."
-      (input)="onSearchChange($event)" />
-
-    <div class="right">
-      <button class="btn-primary" (click)="openCreateModal()">
-        <i class="fas fa-plus"></i>
-        Nouvelle unité
+  <div class="toolbar tabs-toolbar elevated">
+    <div class="tabs">
+      <button class="btn-light tab-btn" [class.active]="activeTab === 'units'" (click)="setTab('units')">
+        <i class="fas fa-balance-scale"></i>
+        Unités
+      </button>
+      <button class="btn-light tab-btn" [class.active]="activeTab === 'categories'" (click)="setTab('categories')">
+        <i class="fas fa-layer-group"></i>
+        Catégories
       </button>
     </div>
+
+    <button
+      class="btn-primary"
+      *ngIf="activeTab === 'units'"
+      type="button"
+      (click)="openCreateUnitModal()"
+    >
+      <i class="fas fa-plus"></i>
+      Nouvelle unité
+    </button>
+
+    <button
+      class="btn-primary"
+      *ngIf="activeTab === 'categories'"
+      type="button"
+      (click)="openCreateCategoryModal()"
+    >
+      <i class="fas fa-plus"></i>
+      Nouvelle catégorie
+    </button>
   </div>
 
-  <!-- State -->
+  <div class="active-context" [ngClass]="activeTab">
+    <i class="fas" [ngClass]="activeTab === 'units' ? 'fa-balance-scale' : 'fa-layer-group'"></i>
+    <strong *ngIf="activeTab === 'units'">Vue active : Unités de mesure</strong>
+    <strong *ngIf="activeTab === 'categories'">Vue active : Catégories d’unités</strong>
+    <span *ngIf="activeTab === 'units'">{{ units.length }} unité(s) au total</span>
+    <span *ngIf="activeTab === 'categories'">{{ categories.length }} catégorie(s) au total</span>
+  </div>
+
   <div class="state" *ngIf="loading">
     <div class="spinner"></div>
-    <p>Chargement...</p>
+    Chargement…
   </div>
 
   <div class="state error" *ngIf="!loading && error">
-    <i class="fas fa-exclamation-triangle"></i>
     {{ error }}
   </div>
 
-  <!-- TABLE -->
-  <div class="card" *ngIf="!loading && !error">
+  <div class="card table-card" *ngIf="!loading && !error && activeTab === 'units'">
+    <div class="toolbar search-toolbar">
+      <input class="search-input" placeholder="Rechercher unité…" (input)="onSearchUnit($event)" />
+    </div>
+
     <div class="table-wrapper">
       <table class="table-admin">
         <thead>
         <tr>
-          <th (click)="changeSort('id')">
-            #
-            <span class="sort-icon" [class.active]="sortColumn === 'id'">
-            <i class="fas fa-sort-up" *ngIf="sortColumn === 'id' && sortDirection === 'asc'"></i>
-            <i class="fas fa-sort-down" *ngIf="sortColumn === 'id' && sortDirection === 'desc'"></i>
-          </span>
-          </th>
-          <th (click)="changeSort('name')">
-            Nom de l'unité
-            <span class="sort-icon" [class.active]="sortColumn === 'name'">
-            <i class="fas fa-sort-up" *ngIf="sortColumn === 'name' && sortDirection === 'asc'"></i>
-            <i class="fas fa-sort-down" *ngIf="sortColumn === 'name' && sortDirection === 'desc'"></i>
-          </span>
-          </th>
-          <th (click)="changeSort('symbol')">
-            Symbole
-            <span class="sort-icon" [class.active]="sortColumn === 'symbol'">
-            <i class="fas fa-sort-up" *ngIf="sortColumn === 'symbol' && sortDirection === 'asc'"></i>
-            <i class="fas fa-sort-down" *ngIf="sortColumn === 'symbol' && sortDirection === 'desc'"></i>
-          </span>
-          </th>
-          <th>
-            Actif
-          </th>
-          <th width="120">Actions</th>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Symbole</th>
+          <th>Catégorie</th>
+          <th>Type</th>
+          <th>Conversion</th>
+          <th>Différence vs référence</th>
+          <th>Référence</th>
+          <th>Actif</th>
+          <th width="130">Actions</th>
         </tr>
         </thead>
         <tbody>
         <tr *ngFor="let u of pageUnits; let i = index">
-          <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
-          <td>{{ u.name }}</td>
+          <td>{{ (currentPageUnits - 1) * pageSize + i + 1 }}</td>
+          <td class="cell-text">{{ u.name }}</td>
           <td>{{ u.symbol }}</td>
+          <td class="cell-text">{{ categoryNameById(u.category_id || u.category?.id) }}</td>
+          <td><span class="badge type">{{ u.uom_type || (u.is_reference ? 'reference' : '-') }}</span></td>
+          <td class="cell-text">{{ conversionLabel(u) }}</td>
+          <td class="cell-text">{{ differenceWithReferenceLabel(u) }}</td>
           <td>
-            <label class="switch">
-              <input type="checkbox"
-                     [(ngModel)]="u.is_active"
-                     (change)="onToggleActive(u)">
-              <span class="slider"></span>
-            </label>
+              <span class="badge" [class.badge-success]="u.is_reference" [class.badge-neutral]="!u.is_reference">
+                {{ u.is_reference ? 'Oui' : 'Non' }}
+              </span>
           </td>
           <td>
-            <button class="btn-icon" (click)="openEditModal(u)">
-              <i class="fas fa-edit"></i>
-            </button>
-            <button class="btn-icon danger" (click)="deleteUnit(u)">
-              <i class="fas fa-trash"></i>
-            </button>
+              <span class="badge" [class.badge-success]="u.is_active" [class.badge-danger]="!u.is_active">
+                {{ u.is_active ? 'Oui' : 'Non' }}
+              </span>
+          </td>
+          <td>
+            <button class="btn-icon" (click)="openEditUnitModal(u)"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon danger" (click)="deleteUnit(u)"><i class="fas fa-trash"></i></button>
           </td>
         </tr>
         <tr *ngIf="pageUnits.length === 0">
-          <td colspan="4" class="empty">Aucune unité trouvée.</td>
+          <td colspan="10" class="empty">Aucune unité trouvée.</td>
         </tr>
         </tbody>
       </table>
     </div>
-    <!-- PAGINATION -->
+
     <div class="pagination">
-      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-
-      <span>Page {{ currentPage }} / {{ totalPages }}</span>
-
-      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
-        <i class="fas fa-chevron-right"></i>
-      </button>
+      <button (click)="goToUnitsPage(currentPageUnits - 1)" [disabled]="currentPageUnits === 1">‹</button>
+      <span>Page {{ currentPageUnits }} / {{ totalPagesUnits }}</span>
+      <button (click)="goToUnitsPage(currentPageUnits + 1)" [disabled]="currentPageUnits === totalPagesUnits">›</button>
     </div>
   </div>
 
-  <!-- MODAL -->
-  <div class="modal-backdrop" *ngIf="modalOpen">
-    <div class="modal-card modal-premium" #modalCard>
-      <div class="modal-header">
-        <div>
-          <h3>
-            {{ editing ? 'Modifier une unité' : 'Nouvelle unité de mesure' }}
-          </h3>
-          <p>Enregistrer une unité de mesure dans Bumstore</p>
-        </div>
-        <button class="btn-close" type="button" (click)="closeModal()">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
+  <div class="card table-card" *ngIf="!loading && !error && activeTab === 'categories'">
+    <div class="toolbar search-toolbar">
+      <input class="search-input" placeholder="Rechercher catégorie…" (input)="onSearchCategory($event)" />
+    </div>
 
-      <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="table-wrapper">
+      <table class="table-admin">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Code</th>
+          <th>Actif</th>
+          <th width="130">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let c of pageCategories; let i = index">
+          <td>{{ (currentPageCategories - 1) * pageSize + i + 1 }}</td>
+          <td class="cell-text">{{ c.name }}</td>
+          <td>{{ c.code || '-' }}</td>
+          <td>
+              <span class="badge" [class.badge-success]="c.is_active" [class.badge-danger]="!c.is_active">
+                {{ c.is_active ? 'Oui' : 'Non' }}
+              </span>
+          </td>
+          <td>
+            <button class="btn-icon" (click)="openEditCategoryModal(c)"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon danger" (click)="deleteCategory(c)"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+        <tr *ngIf="pageCategories.length === 0">
+          <td colspan="5" class="empty">Aucune catégorie trouvée.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button
+        (click)="goToCategoriesPage(currentPageCategories - 1)"
+        [disabled]="currentPageCategories === 1"
+      >
+        ‹
+      </button>
+      <span>Page {{ currentPageCategories }} / {{ totalPagesCategories }}</span>
+      <button
+        (click)="goToCategoriesPage(currentPageCategories + 1)"
+        [disabled]="currentPageCategories === totalPagesCategories"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="unitModalOpen">
+  <div class="modal-card modal-premium">
+    <div class="modal-header">
+      <h3>{{ editingUnit ? 'Modifier unité' : 'Nouvelle unité' }}</h3>
+      <button class="btn-close" type="button" (click)="closeUnitModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <form [formGroup]="unitForm" (ngSubmit)="submitUnit()">
+      <div class="grid-2">
         <div class="form-group">
-          <label>Nom de l'unité</label>
+          <label>Nom</label>
           <input class="form-control form-input" formControlName="name" />
         </div>
 
@@ -132,25 +190,77 @@
           <label>Symbole</label>
           <input class="form-control form-input" formControlName="symbol" />
         </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select class="form-select" formControlName="category_id">
+            <option [ngValue]="null">Choisir…</option>
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+          </select>
+        </div>
 
         <div class="form-group">
-          <label>Activer ?</label>
-          <input type="checkbox" formControlName="is_active" />
+          <label>Type d'unité</label>
+          <select class="form-select" formControlName="uom_type">
+            <option value="reference">Référence</option>
+            <option value="bigger">Plus grande</option>
+            <option value="smaller">Plus petite</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Facteur de conversion</label>
+          <input class="form-control form-input" type="number" formControlName="factor" step="0.0001" min="0.0001" />
         </div>
 
-        <div class="modal-actions">
-          <button type="button" class="btn-light" (click)="closeModal()">
-            Annuler
-          </button>
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || loading">
-            <span *ngIf="!loading">
-              {{ editing ? 'Enregistrer' : 'Créer' }}
-            </span>
-            <div class="spinner" *ngIf="loading"></div>
-          </button>
+        <div class="form-group checks">
+          <label><input type="checkbox" formControlName="is_reference" /> Unité de référence</label>
+          <label><input type="checkbox" formControlName="is_active" /> Actif</label>
         </div>
-      </form>
-    </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-light" (click)="closeUnitModal()">Annuler</button>
+        <button type="submit" class="btn-primary" [disabled]="unitForm.invalid || loading">Enregistrer</button>
+      </div>
+    </form>
   </div>
+</div>
 
-</section>
+<div class="modal-backdrop" *ngIf="categoryModalOpen">
+  <div class="modal-card modal-premium">
+    <div class="modal-header">
+      <h3>{{ editingCategory ? 'Modifier catégorie' : 'Nouvelle catégorie' }}</h3>
+      <button class="btn-close" type="button" (click)="closeCategoryModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Nom</label>
+          <input class="form-control form-input" formControlName="name" />
+        </div>
+
+        <div class="form-group">
+          <label>Code</label>
+          <input class="form-control form-input" formControlName="code" />
+        </div>
+      </div>
+
+      <div class="form-group checks">
+        <label><input type="checkbox" formControlName="is_active" /> Actif</label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-light" (click)="closeCategoryModal()">Annuler</button>
+        <button type="submit" class="btn-primary" [disabled]="categoryForm.invalid || loading">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>

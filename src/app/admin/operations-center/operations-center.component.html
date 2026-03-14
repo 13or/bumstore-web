@@ -1,0 +1,97 @@
+<section class="operations-page">
+  <header class="page-header">
+    <div>
+      <h1>Centre des opérations commerciales</h1>
+      <p>Suivi unifié du stock, achats, ventes, caisse, comptabilité et alertes.</p>
+    </div>
+    <button type="button" (click)="fetchData()">Actualiser</button>
+  </header>
+
+  <div *ngIf="loading" class="state">Chargement des indicateurs...</div>
+  <div *ngIf="error" class="state error">{{ error }}</div>
+
+  <div class="kpis" *ngIf="!loading && kpis">
+    <article>
+      <h3>Ventes jour</h3>
+      <strong>{{ kpis.salesToday | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Ventes mois</h3>
+      <strong>{{ kpis.salesMonth | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Achats jour</h3>
+      <strong>{{ kpis.purchasesToday | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Achats mois</h3>
+      <strong>{{ kpis.purchasesMonth | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Créances clients</h3>
+      <strong>{{ kpis.receivables | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Dettes fournisseurs</h3>
+      <strong>{{ kpis.payables | number : '1.0-2' }}</strong>
+    </article>
+    <article>
+      <h3>Alertes stock faible</h3>
+      <strong>{{ kpis.lowStockProducts }}</strong>
+    </article>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Cycle stock (IN / OUT / TRANSFER)</h2>
+      <p>Les mouvements POSTED appliquent automatiquement les deltas sur les balances.</p>
+      <div class="actions">
+        <a routerLink="/admin/stock-movements">Mouvements de stock</a>
+        <a routerLink="/admin/stock-balance">Balances de stock</a>
+      </div>
+
+      <h4>Produits sous minimum</h4>
+      <ul>
+        <li *ngFor="let item of lowStockAlerts.slice(0, 5)">
+          {{ item.productName }} ({{ item.currentQty }} / min {{ item.minQty }}) - {{ item.locationLabel }}
+        </li>
+        <li *ngIf="!lowStockAlerts.length">Aucune alerte de stock faible.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Cycle achats & paiements fournisseurs</h2>
+      <p>DRAFT → POSTED/PARTIAL/PAID, paiements ultérieurs et retours achat.</p>
+      <div class="actions">
+        <a routerLink="/admin/purchases">Achats</a>
+        <a routerLink="/admin/suppliers">Fournisseurs</a>
+      </div>
+
+      <h4>Crédits clients en attente</h4>
+      <ul>
+        <li *ngFor="let credit of pendingCredits.slice(0, 5)">
+          Vente #{{ credit.saleId }} - {{ credit.customerName }} : {{ credit.dueAmount | number : '1.0-2' }}
+        </li>
+        <li *ngIf="!pendingCredits.length">Aucun crédit client en attente.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Cycle ventes / POS / facturation</h2>
+      <p>Vente depuis POS ou dépôt, paiement immédiat ou différé, émission de facture PDF.</p>
+      <div class="actions">
+        <a routerLink="/admin/sales-report">Rapports de vente</a>
+        <a routerLink="/seller/pos-sale">Point de vente vendeur</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Caisse & comptabilité automatique</h2>
+      <p>Cash IN/OUT, contrôle de soldes et génération d'écritures comptables.</p>
+      <div class="actions">
+        <a routerLink="/admin/cash-register">Caisses</a>
+        <a routerLink="/admin/journal-accounting">Journal comptable</a>
+      </div>
+    </section>
+  </div>
+</section>

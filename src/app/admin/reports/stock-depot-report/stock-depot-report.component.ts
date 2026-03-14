@@ -23,6 +23,8 @@ export class StockDepotReportComponent implements OnInit {
   error?: string;
 
   rows: any[] = [];
+  currentPage = 1;
+  pageSize = 10;
 
   filters = {
     depot_id: null as number | null,
@@ -59,6 +61,7 @@ export class StockDepotReportComponent implements OnInit {
 
     this.loading = true;
     this.error = undefined;
+    this.currentPage = 1;
     this.cdr.markForCheck();
 
     // ✅ conversion boolean → 1 / 0
@@ -70,7 +73,7 @@ export class StockDepotReportComponent implements OnInit {
 
     this.reports.stockDepot(params).subscribe({
       next: res => {
-        this.rows = Array.isArray(res) ? res : [];
+        this.rows = Array.isArray(res.data) ? res.data : [];
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -106,5 +109,32 @@ export class StockDepotReportComponent implements OnInit {
 
       return this.normalize(name).includes(term);
     });
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredRows.length / this.pageSize));
+  }
+
+  get pagedRows(): any[] {
+    if (this.currentPage > this.totalPages) {
+      this.currentPage = this.totalPages;
+    }
+
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.filteredRows.slice(start, start + this.pageSize);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.cdr.markForCheck();
+  }
+
+  nextPage(): void {
+    this.goToPage(this.currentPage + 1);
+  }
+
+  prevPage(): void {
+    this.goToPage(this.currentPage - 1);
   }
 }

@@ -1,42 +1,32 @@
-<section class="pos-products-page">
+<section class="page-admin">
 
-  <!-- HEADER -->
   <div class="page-header">
-    <div>
-      <h2>Catalogue POS</h2>
-      <p class="subtitle">Produits disponibles au point de vente</p>
-    </div>
-
-    <!-- FILTRES -->
-    <div class="filters">
-      <input
-        type="text"
-        placeholder="🔍 Rechercher produit ou SKU"
-        [(ngModel)]="search"
-      >
-
-      <select [(ngModel)]="selectedCategoryId">
-        <option [ngValue]="null">Toutes les catégories</option>
-        <option *ngFor="let c of categories" [ngValue]="c.id">
-          {{ c.name }}
-        </option>
-      </select>
-    </div>
+    <h2>Produits POS</h2>
   </div>
 
-  <!-- LOADING -->
-  <div *ngIf="loading" class="loading-state">
-    <div class="spinner"></div>
-    <span>Chargement du catalogue…</span>
+  <div class="filters">
+    <input
+      type="text"
+      class="search-input"
+      [(ngModel)]="search"
+      placeholder="Rechercher produit..."
+    >
+
+    <select [(ngModel)]="selectedCategoryId" class="form-select">
+      <option [ngValue]="null">Toutes catégories</option>
+      <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+    </select>
   </div>
 
-  <!-- ERROR -->
-  <div *ngIf="!loading && error" class="error-state">
+  <div *ngIf="loading" class="state loading">
+    Chargement...
+  </div>
+
+  <div *ngIf="error" class="state error">
     {{ error }}
   </div>
 
-  <!-- GRID -->
-  <div class="products-grid" *ngIf="!loading && !error">
+  <div *ngIf="!loading && !error" class="products-grid">
 
     <div *ngIf="!filteredProducts().length" class="empty-state">
       Aucun produit trouvé
@@ -45,7 +35,7 @@
     <div class="product-card" *ngFor="let p of filteredProducts()">
 
       <div class="image-wrapper">
-        <img [src]="p.image_url || '/assets/images/product.png'">
+        <img [src]="resolveProductImage(p.image_url)" (error)="onProductImageError($event)">
       </div>
 
       <div class="product-body">
@@ -60,16 +50,18 @@
         </span>
 
         <div class="prices">
-          <span class="price-pill" *ngFor="let pr of productPrices(p.id)">
-            {{ pr.price }} {{ pr.currency.code }}
-            <small>/ {{ pr.unit.name }}</small>
-          </span>
+          <div class="price-line" *ngFor="let pr of productPrices(p.id)">
+            <span>{{ pr.currency?.code }}</span>
+            <strong>{{ pr.price | number:'1.0-2' }}</strong>
+          </div>
+
+          <div *ngIf="!productPrices(p.id).length" class="no-price">
+            Aucun prix
+          </div>
         </div>
 
       </div>
-
     </div>
 
   </div>
-
 </section>

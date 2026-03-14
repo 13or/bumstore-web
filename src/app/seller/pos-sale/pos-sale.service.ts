@@ -1,22 +1,37 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
+import { StockBalance } from '../../core/models/business/stock.model';
+import { CreateSalePayload, Sale } from '../../core/models/business/sale.model';
 import { ApiHttpService } from '../../core/services/api-http.service';
+import { SalesCycleService } from '../../core/services/business/sales-cycle.service';
 
 @Injectable({ providedIn: 'root' })
 export class PosSaleService {
-  private baseUrl = '/seller/pos';
+  private readonly baseUrl = '/seller/pos';
 
-  constructor(private api: ApiHttpService) {}
+  constructor(
+    private api: ApiHttpService,
+    private salesCycleService: SalesCycleService
+  ) {}
 
-  products(): Observable<any> {
-    return this.api.get<any>(`${this.baseUrl}/products`);
+  products(): Observable<Record<string, unknown>[]> {
+    return this.api.get<Record<string, unknown>[]>(`${this.baseUrl}/products`);
   }
 
-  stock(): Observable<any[]> {
-    return this.api.get<any[]>(`${this.baseUrl}/stock`);
+  stock(): Observable<StockBalance[]> {
+    return this.api.get<StockBalance[]>(`${this.baseUrl}/stock`);
   }
 
-  createSale(payload: any): Observable<any> {
-    return this.api.post<any>(`${this.baseUrl}/sales`, payload);
+  scanProduct(code: string): Observable<any> {
+    const payload = { code, barcode: code, qr_code: code, qrcode: code };
+
+    return this.api.post<any>(`${this.baseUrl}/scan-product`, payload).pipe(
+      catchError(() => this.api.get<any>(`${this.baseUrl}/products/scan`, { code })),
+      catchError((error) => throwError(() => error))
+    );
+  }
+
+  createSale(payload: CreateSalePayload): Observable<Sale> {
+    return this.salesCycleService.createSellerPosSale(payload).pipe(map((response) => response.data));
   }
 }
